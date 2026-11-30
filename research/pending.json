@@ -31,6 +31,16 @@
  },
  {
   "task": "research",
+  "key": "strabag großprojekte|München",
+  "c_name": "STRABAG Großprojekte GmbH",
+  "city": "München",
+  "address_from_job_ad": "Leopoldstrasse 250c, 80807",
+  "open_jobs": 1,
+  "job_titles": "Vermessungstechniker:in für Großprojekte (m/w/d)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-4743-S"
+ },
+ {
+  "task": "research",
   "key": "materna information communications|Köln",
   "c_name": "Materna Information & Communications SE",
   "city": "Köln",
@@ -51,6 +61,16 @@
  },
  {
   "task": "research",
+  "key": "strabag|Frankfurt am Main",
+  "c_name": "STRABAG AG",
+  "city": "Frankfurt am Main",
+  "address_from_job_ad": "Amelia-Mary-Earhart-Strasse 11b, 60549",
+  "open_jobs": 1,
+  "job_titles": "Information Manager GIS (m/w/d)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-4863-S"
+ },
+ {
+  "task": "research",
   "key": "stadt leipzig personalamt abteilung personalgewinnung|Leipzig",
   "c_name": "Stadt Leipzig Personalamt Abteilung Personalgewinnung",
   "city": "Leipzig",
@@ -61,11 +81,21 @@
  },
  {
   "task": "research",
+  "key": "strabag|Darmstadt",
+  "c_name": "STRABAG AG",
+  "city": "Darmstadt",
+  "address_from_job_ad": "Robert-Bosch-Strasse 20-22, 64293",
+  "open_jobs": 1,
+  "job_titles": "Fachkoordinator:in (m/w/d) Vermessung und GIS",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-3237-S"
+ },
+ {
+  "task": "research",
   "key": "tkms|Kiel",
   "c_name": "TKMS GmbH",
   "city": "Kiel",
   "address_from_job_ad": null,
-  "open_jobs": 1,
+  "open_jobs": 0,
   "job_titles": "Vermessungsingenieure (m/w/d) ",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/16604-977723-008-S"
  },
