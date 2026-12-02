@@ -1,6 +1,6 @@
-// Builds one static page per city and language for search engines:
-//   public/de/<slug>/index.html   (German, e.g. /de/muenchen)
-//   public/en/<slug>/index.html   (English, e.g. /en/munich)
+// Builds one static page per city and language for search engines: English for every city plus the
+// city's local language (CITIES[].local in index.html; German cities: de), e.g.
+//   public/en/munich, public/de/muenchen · public/en/paris, public/fr/paris · public/en/tbilisi, public/ka/tbilisi
 // and rewrites public/sitemap.xml with the homepage and every indexable city page.
 //
 // Runs during every Cloudflare build (scripts/build_site.sh). The employer list is fetched
@@ -43,8 +43,24 @@ const cityOf = name => { const n = norm(name); return CITIES.find(c => c.keys.so
 const baseName = s => String(s || '').replace(/\s*\([^)]*\)/g, '').trim();
 const sectorParts = s => String(s || '').split('/').map(p => p.trim()).filter(Boolean);
 
+// languages of a city's pages: English first (the default), then the local language (none for London / Bristol)
+const langsOf = c => ['en'].concat(c.local === undefined ? ['de'] : c.local ? [c.local] : []);
+const nameIn = (c, lang) => lang === 'en' ? c.en : lang === 'de' ? c.de : c.localName || c.en;
 for (const c of CITIES) { c.slugDe = slug(c.de); c.slugEn = slug(c.en); }
-const pageUrl = (c, lang) => `${SITE}/${lang}/${lang === 'de' ? c.slugDe : c.slugEn}`;
+const slugIn = (c, lang) => lang === 'en' ? c.slugEn : lang === 'de' ? c.slugDe : slug(c.localName || '') || c.slugEn;
+const pageUrl = (c, lang) => `${SITE}/${lang}/${slugIn(c, lang)}`;
+// sector names in the other languages (German comes from SECTOR_DE in index.html)
+const SECTOR_L = {
+  fr: { 'Renewable Energy': 'Énergies renouvelables', 'Development & Social': 'Développement et social', 'Climate': 'Climat', 'Surveying & Geodesy': 'Topographie et géodésie', 'Environment & Conservation': 'Environnement et conservation', 'GIS': 'SIG', 'Geoinformatics': 'Géomatique', 'Remote Sensing': 'Télédétection', 'Hydrology': 'Hydrologie', 'Geology': 'Géologie', 'Transport Planning': 'Planification des transports', 'Urban & Spatial Planning': 'Urbanisme et aménagement du territoire', 'Other': 'Autre' },
+  es: { 'Renewable Energy': 'Energías renovables', 'Development & Social': 'Desarrollo y social', 'Climate': 'Clima', 'Surveying & Geodesy': 'Topografía y geodesia', 'Environment & Conservation': 'Medio ambiente y conservación', 'GIS': 'SIG', 'Geoinformatics': 'Geoinformática', 'Remote Sensing': 'Teledetección', 'Hydrology': 'Hidrología', 'Geology': 'Geología', 'Transport Planning': 'Planificación del transporte', 'Urban & Spatial Planning': 'Urbanismo y ordenación del territorio', 'Other': 'Otros' },
+  pt: { 'Renewable Energy': 'Energias renováveis', 'Development & Social': 'Desenvolvimento e social', 'Climate': 'Clima', 'Surveying & Geodesy': 'Topografia e geodesia', 'Environment & Conservation': 'Ambiente e conservação', 'GIS': 'SIG', 'Geoinformatics': 'Geoinformática', 'Remote Sensing': 'Deteção remota', 'Hydrology': 'Hidrologia', 'Geology': 'Geologia', 'Transport Planning': 'Planeamento de transportes', 'Urban & Spatial Planning': 'Urbanismo e ordenamento do território', 'Other': 'Outros' },
+  nl: { 'Renewable Energy': 'Hernieuwbare energie', 'Development & Social': 'Ontwikkeling en sociaal', 'Climate': 'Klimaat', 'Surveying & Geodesy': 'Landmeetkunde en geodesie', 'Environment & Conservation': 'Milieu en natuurbehoud', 'GIS': 'GIS', 'Geoinformatics': 'Geo-informatica', 'Remote Sensing': 'Remote sensing', 'Hydrology': 'Hydrologie', 'Geology': 'Geologie', 'Transport Planning': 'Verkeers- en vervoersplanning', 'Urban & Spatial Planning': 'Stedenbouw en ruimtelijke ordening', 'Other': 'Overig' },
+  sr: { 'Renewable Energy': 'Obnovljiva energija', 'Development & Social': 'Razvoj i društvo', 'Climate': 'Klima', 'Surveying & Geodesy': 'Geodezija i premer', 'Environment & Conservation': 'Životna sredina i zaštita prirode', 'GIS': 'GIS', 'Geoinformatics': 'Geoinformatika', 'Remote Sensing': 'Daljinska detekcija', 'Hydrology': 'Hidrologija', 'Geology': 'Geologija', 'Transport Planning': 'Planiranje saobraćaja', 'Urban & Spatial Planning': 'Urbanizam i prostorno planiranje', 'Other': 'Ostalo' },
+  ka: { 'Renewable Energy': 'განახლებადი ენერგია', 'Development & Social': 'განვითარება და სოციალური სფერო', 'Climate': 'კლიმატი', 'Surveying & Geodesy': 'გეოდეზია და აზომვა', 'Environment & Conservation': 'გარემო და ბუნების დაცვა', 'GIS': 'GIS', 'Geoinformatics': 'გეოინფორმატიკა', 'Remote Sensing': 'დისტანციური ზონდირება', 'Hydrology': 'ჰიდროლოგია', 'Geology': 'გეოლოგია', 'Transport Planning': 'ტრანსპორტის დაგეგმვა', 'Urban & Spatial Planning': 'ურბანული და სივრცითი დაგეგმვა', 'Other': 'სხვა' },
+};
+// "in <city>" for languages that decline city names
+const LOCATIVE = { sr: { Beograd: 'Beogradu' }, ka: { 'თბილისი': 'თბილისში' } };
+const srCompanies = n => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'kompanije' : 'kompanija';
 
 // ── Data ─────────────────────────────────────────────────────────────────────────────
 async function loadRows() {
@@ -80,7 +96,7 @@ function cityStats(rows, city) {
 const listJoin = (items, and) => items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`;
 const TXT = {
   de: {
-    htmlLang: 'de', other: 'en', name: c => c.de,
+    htmlLang: 'de', ogLocale: 'de_DE', navLabel: 'Hauptmenü', name: c => c.de,
     title: (c, s) => `GIS-Arbeitgeber in ${c.de} – ${s.n} Unternehmen | GeoCareers`,
     h1: c => `GIS-Arbeitgeber in <em>${esc(c.de)}</em>`,
     eyebrow: 'GIS & Geodaten',
@@ -94,13 +110,13 @@ const TXT = {
     listTitle: (s) => s.n > s.teaser.length ? `${s.teaser.length} von ${s.n} Arbeitgebern` : 'Arbeitgeber',
     cta: s => `Alle ${s.n} auf der Karte ansehen`,
     more: n => `und ${n} weitere auf der Karte`,
-    others: 'Weitere Städte', switchLabel: 'English', switchAria: 'This page in English',
+    others: 'Weitere Städte',
     nav: [['Karte', '/#map'], ['Arbeitgeber', '/#employers'], ['Städte', '/#cities']],
     feedback: 'Feedback', support: 'Support GeoCareers', home: 'Startseite',
     employersN: n => `${n} Arbeitgeber`,
   },
   en: {
-    htmlLang: 'en', other: 'de', name: c => c.en,
+    htmlLang: 'en', ogLocale: 'en_GB', navLabel: 'Main', name: c => c.en,
     title: (c, s) => `GIS employers in ${c.en} – ${s.n} companies | GeoCareers`,
     h1: c => `GIS employers in <em>${esc(c.en)}</em>`,
     eyebrow: 'GIS & geodata',
@@ -114,10 +130,124 @@ const TXT = {
     listTitle: (s) => s.n > s.teaser.length ? `${s.teaser.length} of ${s.n} employers` : 'Employers',
     cta: s => `See all ${s.n} on the map`,
     more: n => `and ${n} more on the map`,
-    others: 'Other cities', switchLabel: 'Deutsch', switchAria: 'Diese Seite auf Deutsch',
+    others: 'Other cities',
     nav: [['Map', '/#map'], ['Employers', '/#employers'], ['Cities', '/#cities']],
     feedback: 'Feedback', support: 'Support GeoCareers', home: 'Home',
     employersN: n => `${n} ${n === 1 ? 'employer' : 'employers'}`,
+  },
+  fr: {
+    htmlLang: 'fr', ogLocale: 'fr_FR', navLabel: 'Menu principal', name: c => c.localName || c.en,
+    title: (c, s) => `Employeurs SIG à ${c.localName} – ${s.n} entreprises | GeoCareers`,
+    h1: c => `Employeurs SIG à <em>${esc(c.localName)}</em>`,
+    eyebrow: 'SIG et géodonnées',
+    sector: s => SECTOR_L.fr[s] || s,
+    intro: (c, s, sec) => `${s.n === 1 ? 'Une entreprise' : `${s.n} entreprises`} à ${c.localName} ${s.n === 1 ? 'travaille' : 'travaillent'} avec les SIG et les géodonnées` +
+      (sec.length ? `, surtout dans les domaines suivants : ${listJoin(sec, 'et')}.` : '.') +
+      (s.tools.length ? ` Outils fréquents : ${s.tools.join(', ')}.` : '') +
+      ' La carte les présente toutes avec une description, une adresse et un lien vers leur page carrières.',
+    desc: (c, s, sec) => `${s.n} employeurs SIG et géodonnées à ${c.localName}` + (sec.length ? `, surtout ${listJoin(sec, 'et')}` : '') +
+      `. ${s.tools.length ? `Outils : ${s.tools.slice(0, 3).join(', ')}. ` : ''}Tous avec leur page carrières sur la carte GeoCareers.`,
+    listTitle: (s) => s.n > s.teaser.length ? `${s.teaser.length} employeurs sur ${s.n}` : 'Employeurs',
+    cta: s => `Voir les ${s.n} sur la carte`,
+    more: n => `et ${n} autres sur la carte`,
+    others: 'Autres villes',
+    nav: [['Carte', '/#map'], ['Employeurs', '/#employers'], ['Villes', '/#cities']],
+    feedback: 'Commentaires', support: 'Soutenir GeoCareers', home: 'Accueil',
+  },
+  es: {
+    htmlLang: 'es', ogLocale: 'es_ES', navLabel: 'Menú principal', name: c => c.localName || c.en,
+    title: (c, s) => `Empleadores SIG en ${c.localName} – ${s.n} empresas | GeoCareers`,
+    h1: c => `Empleadores SIG en <em>${esc(c.localName)}</em>`,
+    eyebrow: 'SIG y geodatos',
+    sector: s => SECTOR_L.es[s] || s,
+    intro: (c, s, sec) => `${s.n === 1 ? 'Una empresa' : `${s.n} empresas`} en ${c.localName} ${s.n === 1 ? 'trabaja' : 'trabajan'} con SIG y geodatos` +
+      (sec.length ? `, sobre todo en ${listJoin(sec, 'y')}.` : '.') +
+      (s.tools.length ? ` Herramientas habituales: ${s.tools.join(', ')}.` : '') +
+      ' El mapa las muestra todas con descripción, dirección y enlace a su página de empleo.',
+    desc: (c, s, sec) => `${s.n} empleadores de SIG y geodatos en ${c.localName}` + (sec.length ? `, sobre todo ${listJoin(sec, 'y')}` : '') +
+      `. ${s.tools.length ? `Herramientas: ${s.tools.slice(0, 3).join(', ')}. ` : ''}Todos con su página de empleo en el mapa de GeoCareers.`,
+    listTitle: (s) => s.n > s.teaser.length ? `${s.teaser.length} de ${s.n} empleadores` : 'Empleadores',
+    cta: s => `Ver los ${s.n} en el mapa`,
+    more: n => `y ${n} más en el mapa`,
+    others: 'Otras ciudades',
+    nav: [['Mapa', '/#map'], ['Empleadores', '/#employers'], ['Ciudades', '/#cities']],
+    feedback: 'Comentarios', support: 'Apoya GeoCareers', home: 'Inicio',
+  },
+  pt: {
+    htmlLang: 'pt-PT', ogLocale: 'pt_PT', navLabel: 'Menu principal', name: c => c.localName || c.en,
+    title: (c, s) => `Empregadores SIG em ${c.localName} – ${s.n} empresas | GeoCareers`,
+    h1: c => `Empregadores SIG em <em>${esc(c.localName)}</em>`,
+    eyebrow: 'SIG e geodados',
+    sector: s => SECTOR_L.pt[s] || s,
+    intro: (c, s, sec) => `${s.n === 1 ? 'Uma empresa' : `${s.n} empresas`} em ${c.localName} ${s.n === 1 ? 'trabalha' : 'trabalham'} com SIG e geodados` +
+      (sec.length ? `, sobretudo em ${listJoin(sec, 'e')}.` : '.') +
+      (s.tools.length ? ` Ferramentas mais comuns: ${s.tools.join(', ')}.` : '') +
+      ' O mapa mostra-as todas com descrição, morada e ligação para a página de carreiras.',
+    desc: (c, s, sec) => `${s.n} empregadores de SIG e geodados em ${c.localName}` + (sec.length ? `, sobretudo ${listJoin(sec, 'e')}` : '') +
+      `. ${s.tools.length ? `Ferramentas: ${s.tools.slice(0, 3).join(', ')}. ` : ''}Todos com a página de carreiras no mapa do GeoCareers.`,
+    listTitle: (s) => s.n > s.teaser.length ? `${s.teaser.length} de ${s.n} empregadores` : 'Empregadores',
+    cta: s => `Ver os ${s.n} no mapa`,
+    more: n => `e mais ${n} no mapa`,
+    others: 'Outras cidades',
+    nav: [['Mapa', '/#map'], ['Empregadores', '/#employers'], ['Cidades', '/#cities']],
+    feedback: 'Comentários', support: 'Apoiar o GeoCareers', home: 'Início',
+  },
+  nl: {
+    htmlLang: 'nl', ogLocale: 'nl_NL', navLabel: 'Hoofdmenu', name: c => c.localName || c.en,
+    title: (c, s) => `GIS-werkgevers in ${c.localName} – ${s.n} bedrijven | GeoCareers`,
+    h1: c => `GIS-werkgevers in <em>${esc(c.localName)}</em>`,
+    eyebrow: 'GIS & geodata',
+    sector: s => SECTOR_L.nl[s] || s,
+    intro: (c, s, sec) => `${s.n === 1 ? 'Eén bedrijf' : `${s.n} bedrijven`} in ${c.localName} ${s.n === 1 ? 'werkt' : 'werken'} met GIS en geodata` +
+      (sec.length ? `, vooral in ${listJoin(sec, 'en')}.` : '.') +
+      (s.tools.length ? ` Veelgebruikte tools: ${s.tools.join(', ')}.` : '') +
+      ' Op de kaart staan ze allemaal met een beschrijving, adres en link naar hun vacaturepagina.',
+    desc: (c, s, sec) => `${s.n} werkgevers voor GIS en geodata in ${c.localName}` + (sec.length ? `, vooral ${listJoin(sec, 'en')}` : '') +
+      `. ${s.tools.length ? `Tools: ${s.tools.slice(0, 3).join(', ')}. ` : ''}Allemaal met hun vacaturepagina op de kaart van GeoCareers.`,
+    listTitle: (s) => s.n > s.teaser.length ? `${s.teaser.length} van ${s.n} werkgevers` : 'Werkgevers',
+    cta: s => `Bekijk alle ${s.n} op de kaart`,
+    more: n => `en ${n} meer op de kaart`,
+    others: 'Andere steden',
+    nav: [['Kaart', '/#map'], ['Werkgevers', '/#employers'], ['Steden', '/#cities']],
+    feedback: 'Feedback', support: 'Steun GeoCareers', home: 'Home',
+  },
+  sr: {
+    htmlLang: 'sr-Latn', ogLocale: 'sr_RS', navLabel: 'Glavni meni', name: c => c.localName || c.en,
+    title: (c, s) => `GIS poslodavci u ${LOCATIVE.sr[c.localName] || c.localName} – ${s.n} ${srCompanies(s.n)} | GeoCareers`,
+    h1: c => `GIS poslodavci u <em>${esc(LOCATIVE.sr[c.localName] || c.localName)}</em>`,
+    eyebrow: 'GIS i geopodaci',
+    sector: s => SECTOR_L.sr[s] || s,
+    intro: (c, s, sec) => `U ${LOCATIVE.sr[c.localName] || c.localName} smo pronašli ${s.n} ${srCompanies(s.n)} koje rade sa GIS-om i geopodacima` +
+      (sec.length ? `, uglavnom u oblastima: ${listJoin(sec, 'i')}.` : '.') +
+      (s.tools.length ? ` Česti alati: ${s.tools.join(', ')}.` : '') +
+      ' Na mapi su sve prikazane sa opisom, adresom i linkom ka stranici za karijeru.',
+    desc: (c, s, sec) => `GIS i geopodaci u ${LOCATIVE.sr[c.localName] || c.localName}: ${s.n} ${srCompanies(s.n)}` + (sec.length ? `, uglavnom ${listJoin(sec, 'i')}` : '') +
+      `. ${s.tools.length ? `Alati: ${s.tools.slice(0, 3).join(', ')}. ` : ''}Sve sa stranicom za karijeru na mapi GeoCareers.`,
+    listTitle: (s) => s.n > s.teaser.length ? `Prvih ${s.teaser.length} od ${s.n}` : 'Poslodavci',
+    cta: s => `Pogledaj sve na mapi (${s.n})`,
+    more: n => `i još ${n} na mapi`,
+    others: 'Drugi gradovi',
+    nav: [['Mapa', '/#map'], ['Poslodavci', '/#employers'], ['Gradovi', '/#cities']],
+    feedback: 'Utisci', support: 'Podrži GeoCareers', home: 'Početna',
+  },
+  ka: {
+    htmlLang: 'ka', ogLocale: 'ka_GE', navLabel: 'მთავარი მენიუ', name: c => c.localName || c.en,
+    title: (c, s) => `GIS დამსაქმებლები ${LOCATIVE.ka[c.localName] || c.localName} – ${s.n} კომპანია | GeoCareers`,
+    h1: c => `GIS დამსაქმებლები <em>${esc(LOCATIVE.ka[c.localName] || c.localName)}</em>`,
+    eyebrow: 'GIS და გეომონაცემები',
+    sector: s => SECTOR_L.ka[s] || s,
+    intro: (c, s, sec) => `${LOCATIVE.ka[c.localName] || c.localName} ${s.n} კომპანია მუშაობს GIS-სა და გეომონაცემებთან` +
+      (sec.length ? `, ძირითადად შემდეგ სფეროებში: ${listJoin(sec, 'და')}.` : '.') +
+      (s.tools.length ? ` ხშირად გამოყენებული ინსტრუმენტები: ${s.tools.join(', ')}.` : '') +
+      ' რუკაზე ყველა მათგანია აღწერით, მისამართით და კარიერის გვერდის ბმულით.',
+    desc: (c, s, sec) => `${s.n} GIS და გეომონაცემების დამსაქმებელი ${LOCATIVE.ka[c.localName] || c.localName}` + (sec.length ? `, ძირითადად ${listJoin(sec, 'და')}` : '') +
+      `. ${s.tools.length ? `ინსტრუმენტები: ${s.tools.slice(0, 3).join(', ')}. ` : ''}ყველა კარიერის გვერდით GeoCareers-ის რუკაზე.`,
+    listTitle: (s) => s.n > s.teaser.length ? `${s.teaser.length} / ${s.n} დამსაქმებელი` : 'დამსაქმებლები',
+    cta: s => `ყველა ${s.n} რუკაზე`,
+    more: n => `და კიდევ ${n} რუკაზე`,
+    others: 'სხვა ქალაქები',
+    nav: [['რუკა', '/#map'], ['დამსაქმებლები', '/#employers'], ['ქალაქები', '/#cities']],
+    feedback: 'უკუკავშირი', support: 'GeoCareers-ის მხარდაჭერა', home: 'მთავარი',
   },
 };
 
@@ -140,7 +270,9 @@ header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-cont
 nav{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;font-size:13px;margin-left:auto}
 nav a{color:var(--text);text-decoration:none}
 nav .ghost{border:1px solid var(--text);padding:8px 14px}
-.lang{display:inline-flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);text-decoration:none;font-size:12px}
+.lang{display:inline-flex;align-items:center;height:34px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12px}
+.lang a,.lang span{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;color:var(--text);text-decoration:none}
+.lang span{background:var(--text);color:#fff}
 main{padding-top:48px;padding-bottom:64px;display:flex;flex-direction:column;gap:40px}
 .eyebrow{margin:0 0 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(44px,7vw,64px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
@@ -181,16 +313,17 @@ footer a{color:var(--muted)}
 }`;
 
 function page(c, lang, s, ready) {
-  const L = TXT[lang], O = TXT[L.other];
+  const L = TXT[lang];
   const sec = s.sectors.map(L.sector);
-  const url = pageUrl(c, lang), other = pageUrl(c, L.other);
-  const mapUrl = `/?city=${c.slugDe}&lang=${lang}#map`;
+  const url = pageUrl(c, lang), langs = langsOf(c);
+  // the map itself is in English or German
+  const mapUrl = `/?city=${c.slugEn}&lang=${lang === 'de' ? 'de' : 'en'}#map`;
   const title = L.title(c, s), desc = L.desc(c, s, sec);
   const indexable = s.n >= INDEX_MIN;
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'ItemList',
     name: title.replace(/ \| GeoCareers$/, ''), url, numberOfItems: s.teaser.length,
-    itemListElement: s.teaser.map((e, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Organization', name: e.name, address: { '@type': 'PostalAddress', addressLocality: c.de, addressCountry: 'DE' } } })),
+    itemListElement: s.teaser.map((e, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Organization', name: e.name, address: { '@type': 'PostalAddress', addressLocality: nameIn(c, lang), addressCountry: c.cc || 'DE' } } })),
   };
   const others = CITIES.filter(x => x !== c && ready.has(x));
   return `<!DOCTYPE html>
@@ -201,16 +334,15 @@ function page(c, lang, s, ready) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${indexable ? '' : '<meta name="robots" content="noindex, follow">\n'}<link rel="canonical" href="${url}">
-<link rel="alternate" hreflang="${lang}" href="${url}">
-<link rel="alternate" hreflang="${L.other}" href="${other}">
-<link rel="alternate" hreflang="x-default" href="${pageUrl(c, 'de')}">
+${langs.map(l => `<link rel="alternate" hreflang="${TXT[l].htmlLang}" href="${pageUrl(c, l)}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${pageUrl(c, 'en')}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GeoCareers">
-<meta property="og:locale" content="${lang === 'de' ? 'de_DE' : 'en_GB'}">
+<meta property="og:locale" content="${L.ogLocale}">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${SITE}/og-image.png?v=3">
+<meta property="og:image" content="${SITE}/og-image.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -230,11 +362,13 @@ ${indexable ? '' : '<meta name="robots" content="noindex, follow">\n'}<link rel=
     <a class="logo" href="/">GeoCareers</a>
     <a class="support" href="${SUPPORT}" target="_blank" rel="noopener"><span aria-hidden="true">🐍</span>${esc(L.support)}</a>
   </div>
-  <nav aria-label="${lang === 'de' ? 'Hauptmenü' : 'Main'}">
+  <nav aria-label="${esc(L.navLabel)}">
     ${L.nav.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join('\n    ')}
     <a class="ghost" href="${FEEDBACK}" target="_blank" rel="noopener">${esc(L.feedback)}</a>
   </nav>
-  <a class="lang" href="${other.replace(SITE, '')}" hreflang="${L.other}" lang="${L.other}" aria-label="${esc(L.switchAria)}">${esc(L.switchLabel)}</a>
+  ${langs.length > 1 ? `<div class="lang" role="group" aria-label="Language">${langs.map(l => l === lang
+    ? `<span aria-current="page" lang="${TXT[l].htmlLang}">${l.toUpperCase()}</span>`
+    : `<a href="${pageUrl(c, l).replace(SITE, '')}" hreflang="${TXT[l].htmlLang}" lang="${TXT[l].htmlLang}">${l.toUpperCase()}</a>`).join('')}</div>` : ''}
 </header>
 <main class="wrap">
   <section>
@@ -253,7 +387,7 @@ ${indexable ? '' : '<meta name="robots" content="noindex, follow">\n'}<link rel=
   </section>
   ${others.length ? `<section aria-labelledby="cities-h">
     <h2 id="cities-h">${esc(L.others)}</h2>
-    <div class="cities">${others.map(x => `<a href="${pageUrl(x, lang).replace(SITE, '')}">${esc(L.name(x))}</a>`).join('')}</div>
+    <div class="cities">${others.map(x => { const l = langsOf(x).includes(lang) ? lang : 'en'; return `<a href="${pageUrl(x, l).replace(SITE, '')}">${esc(nameIn(x, l))}</a>`; }).join('')}</div>
   </section>` : ''}
 </main>
 <footer class="wrap">
@@ -272,13 +406,13 @@ const ready = new Set(CITIES.filter(c => stats.get(c).n > 0));
 const sitemap = [`${SITE}/`];
 for (const c of ready) {
   const s = stats.get(c);
-  for (const lang of ['de', 'en']) {
-    const dir = path.join(OUT, lang, lang === 'de' ? c.slugDe : c.slugEn);
+  for (const lang of langsOf(c)) {
+    const dir = path.join(OUT, lang, slugIn(c, lang));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), page(c, lang, s, ready));
     if (s.n >= INDEX_MIN) sitemap.push(pageUrl(c, lang));
   }
-  console.log(`${c.de.padEnd(11)} ${String(s.n).padStart(3)} employers  /de/${c.slugDe}  /en/${c.slugEn}${s.n < INDEX_MIN ? '  (noindex)' : ''}`);
+  console.log(`${c.en.padEnd(11)} ${String(s.n).padStart(3)} employers  ${langsOf(c).map(l => `/${l}/${slugIn(c, l)}`).join('  ')}${s.n < INDEX_MIN ? '  (noindex)' : ''}`);
 }
 for (const c of CITIES) if (!ready.has(c)) console.log(`${c.de.padEnd(11)}   0 employers  (no page)`);
 
