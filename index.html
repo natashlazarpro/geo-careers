@@ -104,6 +104,8 @@
     .seg button { height: 34px; padding: 0 14px; border: 0; background: transparent; font-size: 13px; cursor: pointer; }
     .seg button[aria-pressed="true"] { background: var(--text); color: #fff; }
     .seg.small button { padding: 0 12px; font-size: 12px; }
+    .lang-select { height: 34px; padding: 0 30px 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%233c3c3b' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; -webkit-appearance: none; appearance: none; max-width: 140px; }
+    .lang-select:hover { border-color: var(--field); }
 
     /* ── Hero ───────────────────────────────────────────────────────────────── */
     .hero { max-width: 760px; margin: 0 auto; padding: 56px 40px 40px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 24px; }
@@ -359,9 +361,12 @@
       <a href="#cities" data-route="cities"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13"/><path d="M13 10h3M13 14h3"/></svg><span data-i18n="nav_cities">Cities</span></a>
       <a class="nav-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLScQqgBiL9dsYR1wd1e3cI4jZoqLTO1dZvytucIfulvQEOIaEw/viewform" target="_blank" rel="noopener"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg><span data-i18n="nav_feedback">Feedback</span></a>
     </nav>
-    <div class="seg small lang-switch" role="group" aria-label="Language">
-      <button type="button" data-setlang="en" aria-pressed="false">EN</button>
-      <button type="button" data-setlang="de" aria-pressed="true">DE</button>
+    <div class="lang-switch">
+      <label class="sr-only" for="lang-select" data-i18n="lang_label">Language</label>
+      <select id="lang-select" class="lang-select">
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+      </select>
     </div>
   </div>
 </header>
@@ -648,9 +653,256 @@ const SECTOR_DE = {
   'Transport Planning': 'Verkehrsplanung', 'Urban & Spatial Planning': 'Stadtplanung & Raumplanung', 'Other': 'Weitere',
 };
 
-// first visit: German only for browsers set to German, English for everyone else; a saved choice wins (see Init)
-let LANG = /^de\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'de' : 'en';
-const t = k => T[LANG][k];
+// ─── More interface languages: the local languages of the employers in the data ──────
+// Shown in the language menu only when the data has employers in that language (see renderLangMenu).
+const UI_LANGS = [
+  ['en', 'English', 'ENG'], ['de', 'Deutsch', 'DE'], ['fr', 'Français', 'FR'], ['es', 'Español', 'ES'], ['ca', 'Català', 'CA'],
+  ['pt', 'Português', 'PT'], ['nl', 'Nederlands', 'NL'], ['sr', 'Srpski', 'SR'], ['ka', 'ქართული', 'KA'],
+];
+// the language a description in desc_local is written in (local_lang) → interface language
+const LOCAL_LANG_UI = { German: 'de', French: 'fr', Spanish: 'es', Catalan: 'ca', Portuguese: 'pt', Dutch: 'nl', Serbian: 'sr', Georgian: 'ka' };
+Object.assign(T, {
+  fr: {
+    nav_map: 'Carte', nav_employers: 'Employeurs', nav_cities: 'Villes', nav_suggest: 'Proposer', nav_feedback: 'Avis',
+    sg_eyebrow: 'Contribuer', sg_title: 'Proposer un <em>employeur</em>',
+    sg_sub: 'Vous connaissez une entreprise qui travaille avec le SIG ou les géodonnées et qui n’est pas encore sur la carte ? Envoyez-la-nous.',
+    sg_rules: 'Ce qui compte', sg_rule1: 'Toute entreprise qui travaille avec le SIG ou les géodonnées, qu’elle recrute en ce moment ou non.',
+    sg_rule2: 'Le lien doit mener à la page carrières de l’entreprise, pas à LinkedIn ni à un site d’offres d’emploi.',
+    sg_company: 'Nom de l’entreprise', sg_city: 'Ville', sg_url: 'Lien vers la page carrières', sg_url_hint: 'Le site de l’entreprise, s’il vous plaît.',
+    sg_tools: 'Outils SIG utilisés', sg_note: 'Autre chose', sg_optional: '(facultatif)', sg_privacy: 'Aucun compte nécessaire. Rien n’est publié sans vérification.',
+    sg_send: 'Envoyer la proposition', sg_sending: 'Envoi…', sg_thanks: 'Merci, c’est bien reçu.', sg_thanks_sub: 'Chaque proposition est vérifiée à la main avant d’apparaître sur la carte.',
+    sg_again: 'Proposer une autre', sg_back: 'Retour à la carte', sg_err_required: 'Indiquez le nom de l’entreprise et la ville.',
+    sg_err_url: 'Ce lien ne ressemble pas à une adresse web.', sg_err_rate: 'Merci, vous en avez déjà envoyé beaucoup aujourd’hui. Réessayez demain.',
+    sg_err_generic: 'L’envoi n’a pas fonctionné. Réessayez dans un instant.',
+    fb_aria: 'Avis', fb_text: 'GeoCareers vient d’être lancé. Dites-nous ce qui fonctionne et ce qui manque. Cela prend 2 minutes.', fb_btn: 'Donner mon avis', fb_footer: 'Avis',
+    hero_eyebrow: 'Un répertoire des employeurs SIG', hero_title: 'Là où naissent les <em>cartes</em>',
+    search_label: 'Chercher un outil, une ville ou un employeur', search_ph: 'Outil, ville ou employeur', explore: 'Explorer',
+    all_filters: 'Tous les filtres →', skip: 'Aller au contenu', map_label: 'Carte des employeurs SIG', panel_label: 'Employeurs', rating_sr: 'Note de l’employeur',
+    show_all_cities: 'Toutes les villes', prev: '← Précédent', next: 'Suivant →', employers_n: n => `${n} ${n === 1 ? 'employeur' : 'employeurs'}`,
+    dir_eyebrow: 'Répertoire', dir_title: 'Employeurs', city_label: 'Chercher une ville', f_sector: 'Secteur', f_hint: 'Rôle SIG, langue, taille et technologies',
+    filters: 'Filtres', f_role: 'Rôle SIG', f_lang: 'Langue', f_size: 'Taille', f_tech: 'Tech', clear_all: 'Tout effacer', apply: 'Appliquer',
+    reset_filters: 'Réinitialiser les filtres', sort_by: 'Trier par', sort_rating: 'Note', sort_newest: 'Plus récents', th_size: 'Taille',
+    clear: 'Effacer les filtres', done: 'Terminé', sorted: 'Triés par note', th_employer: 'Employeur', th_city: 'Ville', th_sector: 'Secteur',
+    th_role: 'Rôle SIG', th_lang: 'Langue', th_rating: 'Note', th_jobs: 'Offres', no_results: 'Aucun employeur ne correspond à ces filtres.',
+    loading: 'Chargement des employeurs…', d_loading: 'Chargement des détails…', d_error: 'Les détails n’ont pas pu être chargés. Réessayez dans une minute.',
+    load_error: 'Les données n’ont pas pu être chargées. Réessayez plus tard.', cities_eyebrow: '39 villes', cities_title: 'Choisissez une <em>ville</em>', coming: 'Bientôt',
+    all: 'Tous', role: { 'Core product': 'Produit principal', 'Dedicated team': 'Équipe SIG', 'Side tool': 'Outil secondaire' },
+    lang: { ENG: 'Anglais', DE: 'Allemand', FR: 'Français', IT: 'Italien', ES: 'Espagnol', CA: 'Catalan', PT: 'Portugais', NL: 'Néerlandais', SR: 'Serbe', KA: 'Géorgien' },
+    lang_name: { English: 'anglais', German: 'allemand', French: 'français', Spanish: 'espagnol', Catalan: 'catalan', Portuguese: 'portugais', Serbian: 'serbe', Georgian: 'géorgien', Dutch: 'néerlandais', Italian: 'italien' },
+    in_lang: l => `En ${l}`, view_jobs: 'Voir les offres', view_jobs_row: 'Offres →', reviews: 'Avis', back: '← Retour à la liste',
+    about: 'À propos de l’entreprise', tech: 'Technologies', also_in: 'Aussi à', no_jobs: 'Pas de page carrières', lang_label: 'Langue',
+  },
+  es: {
+    nav_map: 'Mapa', nav_employers: 'Empresas', nav_cities: 'Ciudades', nav_suggest: 'Sugerir', nav_feedback: 'Opinión',
+    sg_eyebrow: 'Colabora', sg_title: 'Sugerir una <em>empresa</em>',
+    sg_sub: '¿Conoces una empresa que trabaje con SIG o geodatos y que aún no esté en el mapa? Envíanosla.',
+    sg_rules: 'Qué cuenta', sg_rule1: 'Cualquier empresa que trabaje con SIG o geodatos, esté contratando ahora o no.',
+    sg_rule2: 'El enlace debe llevar a la página de empleo de la propia empresa, no a LinkedIn ni a un portal de empleo.',
+    sg_company: 'Nombre de la empresa', sg_city: 'Ciudad', sg_url: 'Enlace a la página de empleo', sg_url_hint: 'La web de la propia empresa, por favor.',
+    sg_tools: 'Herramientas SIG que usan', sg_note: 'Algo más', sg_optional: '(opcional)', sg_privacy: 'No necesitas cuenta. Nada se publica sin revisión.',
+    sg_send: 'Enviar sugerencia', sg_sending: 'Enviando…', sg_thanks: 'Gracias, la hemos recibido.', sg_thanks_sub: 'Revisamos cada sugerencia a mano antes de añadirla al mapa.',
+    sg_again: 'Sugerir otra', sg_back: 'Volver al mapa', sg_err_required: 'Indica el nombre de la empresa y la ciudad.',
+    sg_err_url: 'Ese enlace no parece una dirección web.', sg_err_rate: 'Gracias, hoy ya has enviado muchas. Vuelve a intentarlo mañana.',
+    sg_err_generic: 'No se ha podido enviar. Inténtalo de nuevo en un momento.',
+    fb_aria: 'Opinión', fb_text: 'GeoCareers acaba de lanzarse. Cuéntanos qué funciona y qué falta. Son 2 minutos.', fb_btn: 'Dar mi opinión', fb_footer: 'Opinión',
+    hero_eyebrow: 'Un directorio de empresas SIG', hero_title: 'Donde nacen los <em>mapas</em>',
+    search_label: 'Buscar una herramienta, ciudad o empresa', search_ph: 'Herramienta, ciudad o empresa', explore: 'Explorar',
+    all_filters: 'Todos los filtros →', skip: 'Saltar al contenido', map_label: 'Mapa de empresas SIG', panel_label: 'Empresas', rating_sr: 'Valoración de la empresa',
+    show_all_cities: 'Todas las ciudades', prev: '← Anterior', next: 'Siguiente →', employers_n: n => `${n} ${n === 1 ? 'empresa' : 'empresas'}`,
+    dir_eyebrow: 'Directorio', dir_title: 'Empresas', city_label: 'Buscar una ciudad', f_sector: 'Sector', f_hint: 'Rol SIG, idioma, tamaño y tecnología',
+    filters: 'Filtros', f_role: 'Rol SIG', f_lang: 'Idioma', f_size: 'Tamaño', f_tech: 'Tecnología', clear_all: 'Borrar todo', apply: 'Aplicar',
+    reset_filters: 'Restablecer filtros', sort_by: 'Ordenar por', sort_rating: 'Valoración', sort_newest: 'Más recientes', th_size: 'Tamaño',
+    clear: 'Borrar filtros', done: 'Listo', sorted: 'Ordenadas por valoración', th_employer: 'Empresa', th_city: 'Ciudad', th_sector: 'Sector',
+    th_role: 'Rol SIG', th_lang: 'Idioma', th_rating: 'Valoración', th_jobs: 'Empleo', no_results: 'Ninguna empresa coincide con estos filtros.',
+    loading: 'Cargando empresas…', d_loading: 'Cargando detalles…', d_error: 'No se han podido cargar los detalles. Inténtalo de nuevo en un minuto.',
+    load_error: 'No se han podido cargar los datos. Inténtalo más tarde.', cities_eyebrow: '39 ciudades', cities_title: 'Elige una <em>ciudad</em>', coming: 'Próximamente',
+    all: 'Todos', role: { 'Core product': 'Producto principal', 'Dedicated team': 'Equipo SIG', 'Side tool': 'Herramienta secundaria' },
+    lang: { ENG: 'Inglés', DE: 'Alemán', FR: 'Francés', IT: 'Italiano', ES: 'Español', CA: 'Catalán', PT: 'Portugués', NL: 'Neerlandés', SR: 'Serbio', KA: 'Georgiano' },
+    lang_name: { English: 'inglés', German: 'alemán', French: 'francés', Spanish: 'español', Catalan: 'catalán', Portuguese: 'portugués', Serbian: 'serbio', Georgian: 'georgiano', Dutch: 'neerlandés', Italian: 'italiano' },
+    in_lang: l => `En ${l}`, view_jobs: 'Ver ofertas', view_jobs_row: 'Ofertas →', reviews: 'Opiniones', back: '← Volver a la lista',
+    about: 'Sobre la empresa', tech: 'Tecnologías', also_in: 'También en', no_jobs: 'Sin página de empleo', lang_label: 'Idioma',
+  },
+  ca: {
+    nav_map: 'Mapa', nav_employers: 'Empreses', nav_cities: 'Ciutats', nav_suggest: 'Suggerir', nav_feedback: 'Opinió',
+    sg_eyebrow: 'Col·labora', sg_title: 'Suggereix una <em>empresa</em>',
+    sg_sub: 'Coneixes una empresa que treballi amb SIG o geodades i que encara no sigui al mapa? Envia-la’ns.',
+    sg_rules: 'Què hi compta', sg_rule1: 'Qualsevol empresa que treballi amb SIG o geodades, tant si contracta ara com si no.',
+    sg_rule2: 'L’enllaç ha de portar a la pàgina de feina de la mateixa empresa, no a LinkedIn ni a un portal de feina.',
+    sg_company: 'Nom de l’empresa', sg_city: 'Ciutat', sg_url: 'Enllaç a la pàgina de feina', sg_url_hint: 'El web de la mateixa empresa, si us plau.',
+    sg_tools: 'Eines SIG que fan servir', sg_note: 'Alguna cosa més', sg_optional: '(opcional)', sg_privacy: 'No cal compte. No es publica res sense revisió.',
+    sg_send: 'Envia el suggeriment', sg_sending: 'S’està enviant…', sg_thanks: 'Gràcies, l’hem rebut.', sg_thanks_sub: 'Revisem cada suggeriment a mà abans d’afegir-lo al mapa.',
+    sg_again: 'Suggereix-ne una altra', sg_back: 'Torna al mapa', sg_err_required: 'Indica el nom de l’empresa i la ciutat.',
+    sg_err_url: 'Aquest enllaç no sembla una adreça web.', sg_err_rate: 'Gràcies, avui ja n’has enviat molts. Torna-ho a provar demà.',
+    sg_err_generic: 'No s’ha pogut enviar. Torna-ho a provar d’aquí a un moment.',
+    fb_aria: 'Opinió', fb_text: 'GeoCareers s’acaba de llançar. Explica’ns què funciona i què hi falta. Són 2 minuts.', fb_btn: 'Dona la teva opinió', fb_footer: 'Opinió',
+    hero_eyebrow: 'Un directori d’empreses SIG', hero_title: 'On neixen els <em>mapes</em>',
+    search_label: 'Cerca una eina, ciutat o empresa', search_ph: 'Eina, ciutat o empresa', explore: 'Explora',
+    all_filters: 'Tots els filtres →', skip: 'Salta al contingut', map_label: 'Mapa d’empreses SIG', panel_label: 'Empreses', rating_sr: 'Valoració de l’empresa',
+    show_all_cities: 'Totes les ciutats', prev: '← Anterior', next: 'Següent →', employers_n: n => `${n} ${n === 1 ? 'empresa' : 'empreses'}`,
+    dir_eyebrow: 'Directori', dir_title: 'Empreses', city_label: 'Cerca una ciutat', f_sector: 'Sector', f_hint: 'Rol SIG, idioma, mida i tecnologia',
+    filters: 'Filtres', f_role: 'Rol SIG', f_lang: 'Idioma', f_size: 'Mida', f_tech: 'Tecnologia', clear_all: 'Esborra-ho tot', apply: 'Aplica',
+    reset_filters: 'Restableix els filtres', sort_by: 'Ordena per', sort_rating: 'Valoració', sort_newest: 'Més recents', th_size: 'Mida',
+    clear: 'Esborra els filtres', done: 'Fet', sorted: 'Ordenades per valoració', th_employer: 'Empresa', th_city: 'Ciutat', th_sector: 'Sector',
+    th_role: 'Rol SIG', th_lang: 'Idioma', th_rating: 'Valoració', th_jobs: 'Feina', no_results: 'Cap empresa no coincideix amb aquests filtres.',
+    loading: 'S’estan carregant les empreses…', d_loading: 'S’estan carregant els detalls…', d_error: 'No s’han pogut carregar els detalls. Torna-ho a provar d’aquí a un minut.',
+    load_error: 'No s’han pogut carregar les dades. Torna-ho a provar més tard.', cities_eyebrow: '39 ciutats', cities_title: 'Tria una <em>ciutat</em>', coming: 'Aviat',
+    all: 'Totes', role: { 'Core product': 'Producte principal', 'Dedicated team': 'Equip SIG', 'Side tool': 'Eina secundària' },
+    lang: { ENG: 'Anglès', DE: 'Alemany', FR: 'Francès', IT: 'Italià', ES: 'Castellà', CA: 'Català', PT: 'Portuguès', NL: 'Neerlandès', SR: 'Serbi', KA: 'Georgià' },
+    lang_name: { English: 'anglès', German: 'alemany', French: 'francès', Spanish: 'castellà', Catalan: 'català', Portuguese: 'portuguès', Serbian: 'serbi', Georgian: 'georgià', Dutch: 'neerlandès', Italian: 'italià' },
+    in_lang: l => `En ${l}`, view_jobs: 'Mostra les ofertes', view_jobs_row: 'Ofertes →', reviews: 'Opinions', back: '← Torna a la llista',
+    about: 'Sobre l’empresa', tech: 'Tecnologies', also_in: 'També a', no_jobs: 'Sense pàgina de feina', lang_label: 'Idioma',
+  },
+  pt: {
+    nav_map: 'Mapa', nav_employers: 'Empresas', nav_cities: 'Cidades', nav_suggest: 'Sugerir', nav_feedback: 'Opinião',
+    sg_eyebrow: 'Colabore', sg_title: 'Sugerir uma <em>empresa</em>',
+    sg_sub: 'Conhece uma empresa que trabalhe com SIG ou dados geográficos e que ainda não esteja no mapa? Envie-a.',
+    sg_rules: 'O que conta', sg_rule1: 'Qualquer empresa que trabalhe com SIG ou dados geográficos, esteja ou não a recrutar agora.',
+    sg_rule2: 'O link deve levar à página de carreiras da própria empresa, não ao LinkedIn nem a um portal de emprego.',
+    sg_company: 'Nome da empresa', sg_city: 'Cidade', sg_url: 'Link da página de carreiras', sg_url_hint: 'O site da própria empresa, por favor.',
+    sg_tools: 'Ferramentas SIG que usam', sg_note: 'Mais alguma coisa', sg_optional: '(opcional)', sg_privacy: 'Não precisa de conta. Nada é publicado sem revisão.',
+    sg_send: 'Enviar sugestão', sg_sending: 'A enviar…', sg_thanks: 'Obrigado, recebemos a sua sugestão.', sg_thanks_sub: 'Cada sugestão é verificada à mão antes de entrar no mapa.',
+    sg_again: 'Sugerir outra', sg_back: 'Voltar ao mapa', sg_err_required: 'Indique o nome da empresa e a cidade.',
+    sg_err_url: 'Esse link não parece um endereço web.', sg_err_rate: 'Obrigado, hoje já enviou muitas. Tente novamente amanhã.',
+    sg_err_generic: 'Não foi possível enviar. Tente novamente daqui a pouco.',
+    fb_aria: 'Opinião', fb_text: 'O GeoCareers acabou de ser lançado. Diga-nos o que funciona e o que falta. Demora 2 minutos.', fb_btn: 'Dar opinião', fb_footer: 'Opinião',
+    hero_eyebrow: 'Um diretório de empresas de SIG', hero_title: 'Onde nascem os <em>mapas</em>',
+    search_label: 'Pesquisar uma ferramenta, cidade ou empresa', search_ph: 'Ferramenta, cidade ou empresa', explore: 'Explorar',
+    all_filters: 'Todos os filtros →', skip: 'Ir para o conteúdo', map_label: 'Mapa de empresas de SIG', panel_label: 'Empresas', rating_sr: 'Avaliação da empresa',
+    show_all_cities: 'Todas as cidades', prev: '← Anterior', next: 'Seguinte →', employers_n: n => `${n} ${n === 1 ? 'empresa' : 'empresas'}`,
+    dir_eyebrow: 'Diretório', dir_title: 'Empresas', city_label: 'Pesquisar uma cidade', f_sector: 'Setor', f_hint: 'Função SIG, idioma, dimensão e tecnologia',
+    filters: 'Filtros', f_role: 'Função SIG', f_lang: 'Idioma', f_size: 'Dimensão', f_tech: 'Tecnologia', clear_all: 'Limpar tudo', apply: 'Aplicar',
+    reset_filters: 'Repor filtros', sort_by: 'Ordenar por', sort_rating: 'Avaliação', sort_newest: 'Mais recentes', th_size: 'Dimensão',
+    clear: 'Limpar filtros', done: 'Concluído', sorted: 'Ordenadas por avaliação', th_employer: 'Empresa', th_city: 'Cidade', th_sector: 'Setor',
+    th_role: 'Função SIG', th_lang: 'Idioma', th_rating: 'Avaliação', th_jobs: 'Vagas', no_results: 'Nenhuma empresa corresponde a estes filtros.',
+    loading: 'A carregar empresas…', d_loading: 'A carregar detalhes…', d_error: 'Não foi possível carregar os detalhes. Tente novamente dentro de um minuto.',
+    load_error: 'Não foi possível carregar os dados. Tente mais tarde.', cities_eyebrow: '39 cidades', cities_title: 'Escolha uma <em>cidade</em>', coming: 'Em breve',
+    all: 'Todos', role: { 'Core product': 'Produto principal', 'Dedicated team': 'Equipa SIG', 'Side tool': 'Ferramenta secundária' },
+    lang: { ENG: 'Inglês', DE: 'Alemão', FR: 'Francês', IT: 'Italiano', ES: 'Espanhol', CA: 'Catalão', PT: 'Português', NL: 'Neerlandês', SR: 'Sérvio', KA: 'Georgiano' },
+    lang_name: { English: 'inglês', German: 'alemão', French: 'francês', Spanish: 'espanhol', Catalan: 'catalão', Portuguese: 'português', Serbian: 'sérvio', Georgian: 'georgiano', Dutch: 'neerlandês', Italian: 'italiano' },
+    in_lang: l => `Em ${l}`, view_jobs: 'Ver vagas', view_jobs_row: 'Vagas →', reviews: 'Avaliações', back: '← Voltar à lista',
+    about: 'Sobre a empresa', tech: 'Tecnologias', also_in: 'Também em', no_jobs: 'Sem página de carreiras', lang_label: 'Idioma',
+  },
+  nl: {
+    nav_map: 'Kaart', nav_employers: 'Werkgevers', nav_cities: 'Steden', nav_suggest: 'Voorstellen', nav_feedback: 'Feedback',
+    sg_eyebrow: 'Meedoen', sg_title: 'Een <em>werkgever</em> voorstellen',
+    sg_sub: 'Ken je een bedrijf dat met GIS of geodata werkt en nog niet op de kaart staat? Stuur het in.',
+    sg_rules: 'Wat telt', sg_rule1: 'Elk bedrijf dat met GIS of geodata werkt, of het nu mensen zoekt of niet.',
+    sg_rule2: 'De link moet naar de eigen vacaturepagina van het bedrijf gaan, niet naar LinkedIn of een vacaturesite.',
+    sg_company: 'Bedrijfsnaam', sg_city: 'Stad', sg_url: 'Link naar de vacaturepagina', sg_url_hint: 'Graag de eigen website van het bedrijf.',
+    sg_tools: 'GIS-tools die ze gebruiken', sg_note: 'Verder nog iets', sg_optional: '(optioneel)', sg_privacy: 'Geen account nodig. Niets wordt zonder controle gepubliceerd.',
+    sg_send: 'Voorstel versturen', sg_sending: 'Versturen…', sg_thanks: 'Bedankt, we hebben het ontvangen.', sg_thanks_sub: 'Elk voorstel wordt met de hand gecontroleerd voordat het op de kaart komt.',
+    sg_again: 'Nog een voorstellen', sg_back: 'Terug naar de kaart', sg_err_required: 'Vul de bedrijfsnaam en de stad in.',
+    sg_err_url: 'Die link lijkt geen webadres.', sg_err_rate: 'Bedankt, je hebt er vandaag al veel gestuurd. Probeer het morgen opnieuw.',
+    sg_err_generic: 'Versturen is niet gelukt. Probeer het zo opnieuw.',
+    fb_aria: 'Feedback', fb_text: 'GeoCareers is net gelanceerd. Vertel ons wat werkt en wat ontbreekt. Het duurt 2 minuten.', fb_btn: 'Feedback geven', fb_footer: 'Feedback',
+    hero_eyebrow: 'Een overzicht van GIS-werkgevers', hero_title: 'Waar kaarten <em>ontstaan</em>',
+    search_label: 'Zoek een tool, stad of werkgever', search_ph: 'Tool, stad of werkgever', explore: 'Verkennen',
+    all_filters: 'Alle filters →', skip: 'Naar de inhoud', map_label: 'Kaart van GIS-werkgevers', panel_label: 'Werkgevers', rating_sr: 'Beoordeling van de werkgever',
+    show_all_cities: 'Alle steden', prev: '← Vorige', next: 'Volgende →', employers_n: n => `${n} ${n === 1 ? 'werkgever' : 'werkgevers'}`,
+    dir_eyebrow: 'Overzicht', dir_title: 'Werkgevers', city_label: 'Zoek een stad', f_sector: 'Sector', f_hint: 'GIS-rol, taal, bedrijfsgrootte en techniek',
+    filters: 'Filters', f_role: 'GIS-rol', f_lang: 'Taal', f_size: 'Grootte', f_tech: 'Techniek', clear_all: 'Alles wissen', apply: 'Toepassen',
+    reset_filters: 'Filters wissen', sort_by: 'Sorteren op', sort_rating: 'Beoordeling', sort_newest: 'Nieuwste', th_size: 'Grootte',
+    clear: 'Filters wissen', done: 'Klaar', sorted: 'Gesorteerd op beoordeling', th_employer: 'Werkgever', th_city: 'Stad', th_sector: 'Sector',
+    th_role: 'GIS-rol', th_lang: 'Taal', th_rating: 'Beoordeling', th_jobs: 'Vacatures', no_results: 'Geen werkgevers voor deze filters.',
+    loading: 'Werkgevers laden…', d_loading: 'Details laden…', d_error: 'De details konden niet worden geladen. Probeer het over een minuut opnieuw.',
+    load_error: 'De gegevens konden niet worden geladen. Probeer het later opnieuw.', cities_eyebrow: '39 steden', cities_title: 'Kies een <em>stad</em>', coming: 'Binnenkort',
+    all: 'Alle', role: { 'Core product': 'Kernproduct', 'Dedicated team': 'GIS-team', 'Side tool': 'Hulpmiddel' },
+    lang: { ENG: 'Engels', DE: 'Duits', FR: 'Frans', IT: 'Italiaans', ES: 'Spaans', CA: 'Catalaans', PT: 'Portugees', NL: 'Nederlands', SR: 'Servisch', KA: 'Georgisch' },
+    lang_name: { English: 'Engels', German: 'Duits', French: 'Frans', Spanish: 'Spaans', Catalan: 'Catalaans', Portuguese: 'Portugees', Serbian: 'Servisch', Georgian: 'Georgisch', Dutch: 'Nederlands', Italian: 'Italiaans' },
+    in_lang: l => `In het ${l}`, view_jobs: 'Vacatures bekijken', view_jobs_row: 'Vacatures →', reviews: 'Beoordelingen', back: '← Terug naar de lijst',
+    about: 'Over het bedrijf', tech: 'Techniek', also_in: 'Ook in', no_jobs: 'Geen vacaturepagina', lang_label: 'Taal',
+  },
+  sr: {
+    nav_map: 'Mapa', nav_employers: 'Poslodavci', nav_cities: 'Gradovi', nav_suggest: 'Predloži', nav_feedback: 'Utisci',
+    sg_eyebrow: 'Doprinesi', sg_title: 'Predloži <em>poslodavca</em>',
+    sg_sub: 'Znaš kompaniju koja radi sa GIS-om ili geopodacima, a još nije na mapi? Pošalji nam je.',
+    sg_rules: 'Šta se računa', sg_rule1: 'Svaka kompanija koja radi sa GIS-om ili geopodacima, bez obzira na to da li trenutno zapošljava.',
+    sg_rule2: 'Link treba da vodi na stranicu za karijeru same kompanije, ne na LinkedIn ili sajt sa oglasima.',
+    sg_company: 'Naziv kompanije', sg_city: 'Grad', sg_url: 'Link do stranice za karijeru', sg_url_hint: 'Sajt same kompanije, molimo.',
+    sg_tools: 'GIS alati koje koriste', sg_note: 'Još nešto', sg_optional: '(opciono)', sg_privacy: 'Nalog nije potreban. Ništa se ne objavljuje bez provere.',
+    sg_send: 'Pošalji predlog', sg_sending: 'Šalje se…', sg_thanks: 'Hvala, primili smo predlog.', sg_thanks_sub: 'Svaki predlog ručno proveravamo pre nego što se pojavi na mapi.',
+    sg_again: 'Predloži još jednog', sg_back: 'Nazad na mapu', sg_err_required: 'Unesi naziv kompanije i grad.',
+    sg_err_url: 'Ovaj link ne liči na veb-adresu.', sg_err_rate: 'Hvala, danas si već poslao/la mnogo predloga. Pokušaj ponovo sutra.',
+    sg_err_generic: 'Slanje nije uspelo. Pokušaj ponovo za trenutak.',
+    fb_aria: 'Utisci', fb_text: 'GeoCareers je upravo pokrenut. Reci nam šta radi dobro, a šta nedostaje. Traje 2 minuta.', fb_btn: 'Podeli utiske', fb_footer: 'Utisci',
+    hero_eyebrow: 'Imenik GIS poslodavaca', hero_title: 'Gde nastaju <em>mape</em>',
+    search_label: 'Pretraži alat, grad ili poslodavca', search_ph: 'Alat, grad ili poslodavac', explore: 'Istraži',
+    all_filters: 'Svi filteri →', skip: 'Pređi na sadržaj', map_label: 'Mapa GIS poslodavaca', panel_label: 'Poslodavci', rating_sr: 'Ocena poslodavca',
+    show_all_cities: 'Svi gradovi', prev: '← Prethodna', next: 'Sledeća →', employers_n: n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'poslodavac' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'poslodavca' : 'poslodavaca'}`,
+    dir_eyebrow: 'Imenik', dir_title: 'Poslodavci', city_label: 'Pretraži grad', f_sector: 'Sektor', f_hint: 'GIS uloga, jezik, veličina i tehnologija',
+    filters: 'Filteri', f_role: 'GIS uloga', f_lang: 'Jezik', f_size: 'Veličina', f_tech: 'Tehnologija', clear_all: 'Obriši sve', apply: 'Primeni',
+    reset_filters: 'Poništi filtere', sort_by: 'Sortiraj po', sort_rating: 'Oceni', sort_newest: 'Najnovijim', th_size: 'Veličina',
+    clear: 'Obriši filtere', done: 'Gotovo', sorted: 'Sortirano po oceni', th_employer: 'Poslodavac', th_city: 'Grad', th_sector: 'Sektor',
+    th_role: 'GIS uloga', th_lang: 'Jezik', th_rating: 'Ocena', th_jobs: 'Poslovi', no_results: 'Nijedan poslodavac ne odgovara ovim filterima.',
+    loading: 'Učitavanje poslodavaca…', d_loading: 'Učitavanje detalja…', d_error: 'Detalji nisu mogli da se učitaju. Pokušaj ponovo za minut.',
+    load_error: 'Podaci nisu mogli da se učitaju. Pokušaj ponovo kasnije.', cities_eyebrow: '39 gradova', cities_title: 'Izaberi <em>grad</em>', coming: 'Uskoro',
+    all: 'Svi', role: { 'Core product': 'Glavni proizvod', 'Dedicated team': 'GIS tim', 'Side tool': 'Pomoćni alat' },
+    lang: { ENG: 'Engleski', DE: 'Nemački', FR: 'Francuski', IT: 'Italijanski', ES: 'Španski', CA: 'Katalonski', PT: 'Portugalski', NL: 'Holandski', SR: 'Srpski', KA: 'Gruzijski' },
+    lang_name: { English: 'engleskom', German: 'nemačkom', French: 'francuskom', Spanish: 'španskom', Catalan: 'katalonskom', Portuguese: 'portugalskom', Serbian: 'srpskom', Georgian: 'gruzijskom', Dutch: 'holandskom', Italian: 'italijanskom' },
+    in_lang: l => `Na ${l}`, view_jobs: 'Pogledaj poslove', view_jobs_row: 'Poslovi →', reviews: 'Recenzije', back: '← Nazad na listu',
+    about: 'O kompaniji', tech: 'Tehnologije', also_in: 'Takođe u', no_jobs: 'Nema stranice za karijeru', lang_label: 'Jezik',
+  },
+  ka: {
+    nav_map: 'რუკა', nav_employers: 'დამსაქმებლები', nav_cities: 'ქალაქები', nav_suggest: 'შეთავაზება', nav_feedback: 'შეფასება',
+    sg_eyebrow: 'მონაწილეობა', sg_title: 'შემოგვთავაზეთ <em>დამსაქმებელი</em>',
+    sg_sub: 'იცნობთ კომპანიას, რომელიც GIS-ით ან გეომონაცემებით მუშაობს და ჯერ რუკაზე არ არის? გამოგვიგზავნეთ.',
+    sg_rules: 'რა ითვლება', sg_rule1: 'ნებისმიერი კომპანია, რომელიც GIS-ით ან გეომონაცემებით მუშაობს, მიუხედავად იმისა, ახლა ეძებს თუ არა თანამშრომლებს.',
+    sg_rule2: 'ბმული უნდა მიდიოდეს კომპანიის საკუთარ კარიერის გვერდზე და არა LinkedIn-ზე ან ვაკანსიების საიტზე.',
+    sg_company: 'კომპანიის სახელი', sg_city: 'ქალაქი', sg_url: 'კარიერის გვერდის ბმული', sg_url_hint: 'გთხოვთ, კომპანიის საკუთარი საიტი.',
+    sg_tools: 'GIS ხელსაწყოები, რომლებსაც იყენებენ', sg_note: 'სხვა', sg_optional: '(არასავალდებულო)', sg_privacy: 'ანგარიში საჭირო არ არის. არაფერი ქვეყნდება შემოწმების გარეშე.',
+    sg_send: 'გაგზავნა', sg_sending: 'იგზავნება…', sg_thanks: 'გმადლობთ, მივიღეთ.', sg_thanks_sub: 'ყოველ შეთავაზებას ხელით ვამოწმებთ, სანამ რუკაზე დაემატება.',
+    sg_again: 'კიდევ ერთის შეთავაზება', sg_back: 'რუკაზე დაბრუნება', sg_err_required: 'მიუთითეთ კომპანიის სახელი და ქალაქი.',
+    sg_err_url: 'ეს ბმული ვებ-მისამართს არ ჰგავს.', sg_err_rate: 'გმადლობთ, დღეს უკვე ბევრი გამოგზავნეთ. სცადეთ ხვალ.',
+    sg_err_generic: 'გაგზავნა ვერ მოხერხდა. სცადეთ ცოტა ხანში.',
+    fb_aria: 'შეფასება', fb_text: 'GeoCareers ახლახან გაეშვა. გვითხარით, რა მუშაობს და რა აკლია. 2 წუთი სჭირდება.', fb_btn: 'შეფასების მიცემა', fb_footer: 'შეფასება',
+    hero_eyebrow: 'GIS დამსაქმებლების კატალოგი', hero_title: 'სადაც რუკები <em>იქმნება</em>',
+    search_label: 'მოძებნეთ ხელსაწყო, ქალაქი ან დამსაქმებელი', search_ph: 'ხელსაწყო, ქალაქი ან დამსაქმებელი', explore: 'ძიება',
+    all_filters: 'ყველა ფილტრი →', skip: 'შინაარსზე გადასვლა', map_label: 'GIS დამსაქმებლების რუკა', panel_label: 'დამსაქმებლები', rating_sr: 'დამსაქმებლის შეფასება',
+    show_all_cities: 'ყველა ქალაქი', prev: '← წინა', next: 'შემდეგი →', employers_n: n => `${n} დამსაქმებელი`,
+    dir_eyebrow: 'კატალოგი', dir_title: 'დამსაქმებლები', city_label: 'მოძებნეთ ქალაქი', f_sector: 'სექტორი', f_hint: 'GIS როლი, ენა, ზომა და ტექნოლოგია',
+    filters: 'ფილტრები', f_role: 'GIS როლი', f_lang: 'ენა', f_size: 'ზომა', f_tech: 'ტექნოლოგია', clear_all: 'ყველას გასუფთავება', apply: 'გამოყენება',
+    reset_filters: 'ფილტრების გასუფთავება', sort_by: 'დალაგება', sort_rating: 'შეფასებით', sort_newest: 'უახლესით', th_size: 'ზომა',
+    clear: 'ფილტრების გასუფთავება', done: 'მზადაა', sorted: 'დალაგებულია შეფასებით', th_employer: 'დამსაქმებელი', th_city: 'ქალაქი', th_sector: 'სექტორი',
+    th_role: 'GIS როლი', th_lang: 'ენა', th_rating: 'შეფასება', th_jobs: 'ვაკანსიები', no_results: 'ამ ფილტრებით დამსაქმებელი ვერ მოიძებნა.',
+    loading: 'დამსაქმებლები იტვირთება…', d_loading: 'დეტალები იტვირთება…', d_error: 'დეტალების ჩატვირთვა ვერ მოხერხდა. სცადეთ ერთ წუთში.',
+    load_error: 'მონაცემების ჩატვირთვა ვერ მოხერხდა. სცადეთ მოგვიანებით.', cities_eyebrow: '39 ქალაქი', cities_title: 'აირჩიეთ <em>ქალაქი</em>', coming: 'მალე',
+    all: 'ყველა', role: { 'Core product': 'მთავარი პროდუქტი', 'Dedicated team': 'GIS გუნდი', 'Side tool': 'დამხმარე ხელსაწყო' },
+    lang: { ENG: 'ინგლისური', DE: 'გერმანული', FR: 'ფრანგული', IT: 'იტალიური', ES: 'ესპანური', CA: 'კატალანური', PT: 'პორტუგალიური', NL: 'ნიდერლანდური', SR: 'სერბული', KA: 'ქართული' },
+    lang_name: { English: 'ინგლისურად', German: 'გერმანულად', French: 'ფრანგულად', Spanish: 'ესპანურად', Catalan: 'კატალანურად', Portuguese: 'პორტუგალიურად', Serbian: 'სერბულად', Georgian: 'ქართულად', Dutch: 'ნიდერლანდურად', Italian: 'იტალიურად' },
+    in_lang: l => l, view_jobs: 'ვაკანსიების ნახვა', view_jobs_row: 'ვაკანსიები →', reviews: 'შეფასებები', back: '← სიაში დაბრუნება',
+    about: 'კომპანიის შესახებ', tech: 'ტექნოლოგიები', also_in: 'ასევე', no_jobs: 'კარიერის გვერდი არ არის', lang_label: 'ენა',
+  },
+});
+T.en.lang_label = 'Language'; T.de.lang_label = 'Sprache';
+T.en.lang_name.English = 'English'; T.de.lang_name.English = 'Englisch';
+
+// sector names per interface language (English is the key)
+const SECTOR_T = {
+  de: SECTOR_DE,
+  fr: { 'Renewable Energy': 'Énergies renouvelables', 'Development & Social': 'Développement & social', 'Climate': 'Climat', 'Surveying & Geodesy': 'Topographie & géodésie', 'Environment & Conservation': 'Environnement & conservation', 'GIS': 'SIG', 'Geoinformatics': 'Géomatique', 'Remote Sensing': 'Télédétection', 'Hydrology': 'Hydrologie', 'Geology': 'Géologie', 'Transport Planning': 'Planification des transports', 'Urban & Spatial Planning': 'Urbanisme & aménagement', 'Other': 'Autres' },
+  es: { 'Renewable Energy': 'Energías renovables', 'Development & Social': 'Desarrollo y social', 'Climate': 'Clima', 'Surveying & Geodesy': 'Topografía y geodesia', 'Environment & Conservation': 'Medio ambiente y conservación', 'GIS': 'SIG', 'Geoinformatics': 'Geoinformática', 'Remote Sensing': 'Teledetección', 'Hydrology': 'Hidrología', 'Geology': 'Geología', 'Transport Planning': 'Planificación del transporte', 'Urban & Spatial Planning': 'Urbanismo y ordenación del territorio', 'Other': 'Otros' },
+  ca: { 'Renewable Energy': 'Energies renovables', 'Development & Social': 'Desenvolupament i social', 'Climate': 'Clima', 'Surveying & Geodesy': 'Topografia i geodèsia', 'Environment & Conservation': 'Medi ambient i conservació', 'GIS': 'SIG', 'Geoinformatics': 'Geoinformàtica', 'Remote Sensing': 'Teledetecció', 'Hydrology': 'Hidrologia', 'Geology': 'Geologia', 'Transport Planning': 'Planificació del transport', 'Urban & Spatial Planning': 'Urbanisme i ordenació del territori', 'Other': 'Altres' },
+  pt: { 'Renewable Energy': 'Energias renováveis', 'Development & Social': 'Desenvolvimento e social', 'Climate': 'Clima', 'Surveying & Geodesy': 'Topografia e geodesia', 'Environment & Conservation': 'Ambiente e conservação', 'GIS': 'SIG', 'Geoinformatics': 'Geoinformática', 'Remote Sensing': 'Deteção remota', 'Hydrology': 'Hidrologia', 'Geology': 'Geologia', 'Transport Planning': 'Planeamento de transportes', 'Urban & Spatial Planning': 'Urbanismo e ordenamento do território', 'Other': 'Outros' },
+  nl: { 'Renewable Energy': 'Hernieuwbare energie', 'Development & Social': 'Ontwikkeling & sociaal', 'Climate': 'Klimaat', 'Surveying & Geodesy': 'Landmeten & geodesie', 'Environment & Conservation': 'Milieu & natuurbehoud', 'GIS': 'GIS', 'Geoinformatics': 'Geo-informatica', 'Remote Sensing': 'Remote sensing', 'Hydrology': 'Hydrologie', 'Geology': 'Geologie', 'Transport Planning': 'Verkeersplanning', 'Urban & Spatial Planning': 'Stedenbouw & ruimtelijke ordening', 'Other': 'Overig' },
+  sr: { 'Renewable Energy': 'Obnovljiva energija', 'Development & Social': 'Razvoj i društvo', 'Climate': 'Klima', 'Surveying & Geodesy': 'Geodezija i premer', 'Environment & Conservation': 'Životna sredina i zaštita prirode', 'GIS': 'GIS', 'Geoinformatics': 'Geoinformatika', 'Remote Sensing': 'Daljinska detekcija', 'Hydrology': 'Hidrologija', 'Geology': 'Geologija', 'Transport Planning': 'Saobraćajno planiranje', 'Urban & Spatial Planning': 'Urbanističko i prostorno planiranje', 'Other': 'Ostalo' },
+  ka: { 'Renewable Energy': 'განახლებადი ენერგია', 'Development & Social': 'განვითარება და სოციალური', 'Climate': 'კლიმატი', 'Surveying & Geodesy': 'აზომვა და გეოდეზია', 'Environment & Conservation': 'გარემო და ბუნების დაცვა', 'GIS': 'GIS', 'Geoinformatics': 'გეოინფორმატიკა', 'Remote Sensing': 'დისტანციური ზონდირება', 'Hydrology': 'ჰიდროლოგია', 'Geology': 'გეოლოგია', 'Transport Planning': 'ტრანსპორტის დაგეგმარება', 'Urban & Spatial Planning': 'ქალაქთმშენებლობა და სივრცითი დაგეგმარება', 'Other': 'სხვა' },
+};
+// city names in the other interface languages, where they differ from the English name
+const CITY_NAMES = {
+  fr: { Hamburg: 'Hambourg', Frankfurt: 'Francfort', Dresden: 'Dresde', Hanover: 'Hanovre', Bremen: 'Brême', Freiburg: 'Fribourg-en-Brisgau', Vienna: 'Vienne', Salzburg: 'Salzbourg', Geneva: 'Genève', Basel: 'Bâle', Bern: 'Berne', Barcelona: 'Barcelone', Lisbon: 'Lisbonne', London: 'Londres', Tbilisi: 'Tbilissi' },
+  es: { Berlin: 'Berlín', Hamburg: 'Hamburgo', Munich: 'Múnich', Cologne: 'Colonia', Frankfurt: 'Fráncfort', Dresden: 'Dresde', Freiburg: 'Friburgo', Vienna: 'Viena', Salzburg: 'Salzburgo', Zurich: 'Zúrich', Geneva: 'Ginebra', Basel: 'Basilea', Lausanne: 'Lausana', Bern: 'Berna', Lisbon: 'Lisboa', London: 'Londres', Amsterdam: 'Ámsterdam', Paris: 'París', Belgrade: 'Belgrado', Tbilisi: 'Tiflis' },
+  ca: { Berlin: 'Berlín', Munich: 'Munic', Cologne: 'Colònia', Freiburg: 'Friburg', Vienna: 'Viena', Zurich: 'Zúric', Geneva: 'Ginebra', Basel: 'Basilea', Lausanne: 'Lausana', Bern: 'Berna', Lisbon: 'Lisboa', London: 'Londres', Paris: 'París', Belgrade: 'Belgrad' },
+  pt: { Berlin: 'Berlim', Hamburg: 'Hamburgo', Munich: 'Munique', Cologne: 'Colónia', Frankfurt: 'Frankfurt', Hanover: 'Hanôver', Freiburg: 'Friburgo', Vienna: 'Viena', Salzburg: 'Salzburgo', Zurich: 'Zurique', Geneva: 'Genebra', Basel: 'Basileia', Lausanne: 'Lausana', Bern: 'Berna', Lisbon: 'Lisboa', London: 'Londres', Amsterdam: 'Amesterdão', Belgrade: 'Belgrado', Tbilisi: 'Tbilissi' },
+  nl: { Berlin: 'Berlijn', Munich: 'München', Cologne: 'Keulen', Vienna: 'Wenen', Zurich: 'Zürich', Geneva: 'Genève', Basel: 'Bazel', Lisbon: 'Lissabon', London: 'Londen', Paris: 'Parijs', Belgrade: 'Belgrado' },
+  sr: { Munich: 'Minhen', Cologne: 'Keln', Stuttgart: 'Štutgart', Düsseldorf: 'Diseldorf', Leipzig: 'Lajpcig', Essen: 'Esen', Bonn: 'Bon', Karlsruhe: 'Karlsrue', Darmstadt: 'Darmštat', Dresden: 'Drezden', Münster: 'Minster', Freiburg: 'Frajburg', Kiel: 'Kil', Vienna: 'Beč', Graz: 'Grac', Linz: 'Linc', Salzburg: 'Salcburg', Innsbruck: 'Inzbruk', Zurich: 'Cirih', Geneva: 'Ženeva', Basel: 'Bazel', Lausanne: 'Lozana', Barcelona: 'Barselona', Lisbon: 'Lisabon', Paris: 'Pariz', Belgrade: 'Beograd' },
+  ka: { Berlin: 'ბერლინი', Hamburg: 'ჰამბურგი', Munich: 'მიუნხენი', Cologne: 'კიოლნი', Frankfurt: 'ფრანკფურტი', Stuttgart: 'შტუტგარტი', Düsseldorf: 'დიუსელდორფი', Leipzig: 'ლაიფციგი', Dortmund: 'დორტმუნდი', Essen: 'ესენი', Potsdam: 'პოტსდამი', Bonn: 'ბონი', Karlsruhe: 'კარლსრუე', Darmstadt: 'დარმშტადტი', Dresden: 'დრეზდენი', Hanover: 'ჰანოვერი', Bremen: 'ბრემენი', Münster: 'მიუნსტერი', Freiburg: 'ფრაიბურგი', Kiel: 'კილი', Vienna: 'ვენა', Graz: 'გრაცი', Linz: 'ლინცი', Salzburg: 'ზალცბურგი', Innsbruck: 'ინსბრუკი', Zurich: 'ციურიხი', Geneva: 'ჟენევა', Basel: 'ბაზელი', Lausanne: 'ლოზანა', Bern: 'ბერნი', Madrid: 'მადრიდი', Barcelona: 'ბარსელონა', Lisbon: 'ლისაბონი', London: 'ლონდონი', Bristol: 'ბრისტოლი', Amsterdam: 'ამსტერდამი', Paris: 'პარიზი', Belgrade: 'ბელგრადი', Tbilisi: 'თბილისი' },
+};
+for (const c of CITIES) for (const l of Object.keys(CITY_NAMES)) c[l] = CITY_NAMES[l][c.en] || c.en;
+
+
+// English by default; a saved choice or ?lang= in the link wins (see Init)
+let LANG = 'en';
+const t = k => T[LANG]?.[k] ?? T.en[k];
 
 // ─── State ────────────────────────────────────────────────────────────────────
 let COMPANIES = [];
@@ -674,7 +926,8 @@ const safeUrl = u => {
 };
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const sectorParts = s => String(s || '').split('/').map(p => p.trim()).filter(Boolean);
-const sectorText = s => LANG === 'de' ? sectorParts(s).map(p => SECTOR_DE[p] || p).join(' / ') : sectorParts(s).join(' / ');
+const sectorName = p => (SECTOR_T[LANG] || {})[p] || p;
+const sectorText = s => sectorParts(s).map(sectorName).join(' / ');
 const roleText = r => (r && t('role')[r]) || r || '';
 const langCodes = l => String(l || '').split('/').map(x => x.trim()).filter(Boolean);
 const langText = l => langCodes(l).map(x => t('lang')[x] || x).join(' / ');
@@ -697,16 +950,17 @@ const cleanName = (name, city) => String(name || '').replace(/\s*\(([^)]*)\)/g, 
   return rest.replace(OFFICE_WORDS, ' ').replace(/[\s,;:/&.–-]+/g, '') ? m : '';
 }).trim();
 const citySlug = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const cityText = name => { const c = cityOf(name); return c ? c[LANG] : String(name || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); };
+const cityName = c => c[LANG] || c.en;
+const cityText = name => { const c = cityOf(name); return c ? cityName(c) : String(name || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); };
 const sortByRating = list => [...list].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name));
 const starSvg = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 
-// search text and city names per office, worked out once (both languages)
+// search text and city names per office, worked out once (all interface languages)
 function prepare(c) {
   const city = cityOf(c.city);
-  const sectorDe = sectorParts(c.sector).map(p => SECTOR_DE[p] || p).join(' ');
-  c._hay = norm([c.name, c.city, city ? city.de + ' ' + city.en : '', c.sector, sectorDe, c.tech.join(' ')].join(' '));
-  c._cityNames = city ? city.keys.concat([city.de, city.en]).map(norm) : [norm(c.city)];
+  const sectorDe = Object.values(SECTOR_T).flatMap(m => sectorParts(c.sector).map(p => m[p] || p)).join(' ');
+  c._hay = norm([c.name, c.city, city ? UI_LANGS.map(([l]) => city[l] || city.en).join(' ') : '', c.sector, sectorDe, c.tech.join(' ')].join(' '));
+  c._cityNames = city ? city.keys.concat(UI_LANGS.map(([l]) => city[l] || city.en)).map(norm) : [norm(c.city)];
   return c;
 }
 let qWords = [], cityWant = '';
@@ -715,7 +969,7 @@ function matches(c) {
   if (cityWant && !c._cityNames.some(n => n.startsWith(cityWant) || cityWant.startsWith(n))) return false;
   if (F.sectors.size && !sectorParts(c.sector).some(p => F.sectors.has(p))) return false;
   if (F.roles.size && !F.roles.has(c.role)) return false;
-  if (F.langs.size && ![...F.langs].some(l => (l === 'en' ? /ENG/ : /DE/).test(c.lang || ''))) return false;
+  if (F.langs.size && !langCodes(c.lang).some(x => F.langs.has(x))) return false;
   if (F.sizes.size && !F.sizes.has(c.size)) return false;
   if (F.techs.size && !c.tech.some(x => F.techs.has(x))) return false;
   return true;
@@ -840,7 +1094,9 @@ async function loadDetails(c) {
 }
 
 function detailHTML(c) {
-  const about = LANG === 'de' ? (c.about_de || c.about_en) : (c.about_en || c.about_de);
+  const about = LANG === 'de' ? (c.about_de || c.about_en)
+    : LOCAL_LANG_UI[c.local_lang] === LANG && c.about_local ? c.about_local
+    : (c.about_en || c.about_de);
   // description in the local language (French in Paris, Serbian in Belgrade …), unless it is the text already shown
   const local = c.about_local && c.about_local !== about && !(LANG === 'de' && c.local_lang === 'German') ? c.about_local : '';
   const localLabel = local ? t('in_lang')(t('lang_name')[c.local_lang] || c.local_lang) : '';
@@ -943,13 +1199,13 @@ function chipHTML(value, label, pressed, extraClass = '') {
 const chevron = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function filterGroups() {
   const sectors = [...new Set(COMPANIES.flatMap(c => sectorParts(c.sector)))]
-    .sort((a, b) => (LANG === 'de' ? (SECTOR_DE[a] || a) : a).localeCompare(LANG === 'de' ? (SECTOR_DE[b] || b) : b));
+    .sort((a, b) => sectorName(a).localeCompare(sectorName(b), LANG));
   const sizes = SIZES.filter(s => COMPANIES.some(c => c.size === s));
   const techs = [...new Set(COMPANIES.flatMap(c => c.tech))].sort((a, b) => a.localeCompare(b));
   return [
     { key: 'roles', label: t('f_role'), options: ROLES.map(r => [r, roleText(r)]) },
-    { key: 'sectors', label: t('f_sector'), options: sectors.map(s => [s, LANG === 'de' ? (SECTOR_DE[s] || s) : s]) },
-    { key: 'langs', label: t('f_lang'), options: [['en', t('lang').ENG], ['de', t('lang').DE]] },
+    { key: 'sectors', label: t('f_sector'), options: sectors.map(s => [s, sectorName(s)]) },
+    { key: 'langs', label: t('f_lang'), options: LANG_ORDER.filter(x => COMPANIES.some(c => langCodes(c.lang).includes(x))).map(x => [x, t('lang')[x] || x]) },
     { key: 'sizes', label: t('f_size'), options: (sizes.length ? sizes : SIZES).map(s => [s, s.replace('-', '–')]) },
     { key: 'techs', label: t('f_tech'), options: techs.map(x => [x, x]) },
   ];
@@ -966,7 +1222,7 @@ function renderFilters() {
     return `<div class="pill-wrap"><button type="button" class="pill${n ? ' on' : ''}" data-pill="${g.key}" aria-expanded="${open}" aria-haspopup="true"><span>${esc(g.label)}${n ? ` · ${n}` : ''}</span>${chevron}</button>${pop}</div>`;
   }).join('') + (any ? `<button type="button" class="reset" data-act="reset">${esc(t('reset_filters'))}</button>` : '');
   document.querySelectorAll('#sort-seg [data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === F.sort)));
-  $('#city-options').innerHTML = CITIES.map(c => `<option value="${esc(c[LANG])}"></option>`).join('');
+  $('#city-options').innerHTML = CITIES.map(c => `<option value="${esc(cityName(c))}"></option>`).join('');
 }
 
 // One row per employer in the directory: offices of the same company in different cities are merged.
@@ -1102,26 +1358,36 @@ function cityMap(city) {
 }
 
 function renderCities() {
-  $('#city-grid').innerHTML = CITIES.map((city, i) => {
+  const byName = [...CITIES].sort((a, b) => cityName(a).localeCompare(cityName(b), LANG));
+  $('#city-grid').innerHTML = byName.map((city, i) => {
     const n = (CITY_OFFICES.get(city) || []).length;
     const label = loadState !== 'ready' ? '' : (n ? t('employers_n')(n) : t('coming'));
     const off = loadState === 'ready' && n === 0;
-    return `<button type="button" class="city-card" data-city="${esc(city[LANG])}" ${off ? 'disabled' : ''}>
+    return `<button type="button" class="city-card" data-city="${esc(cityName(city))}" ${off ? 'disabled' : ''}>
       <span class="city-top"><span>${String(i + 1).padStart(2, '0')}</span><span>${esc(label)}</span></span>
       ${cityMap(city)}
-      <span class="city-name">${esc(city[LANG])}</span>
-      ${city.localName && city.localName !== city[LANG] ? `<span class="city-local" lang="${esc(city.local)}">${esc(city.localName)}</span>` : ''}
+      <span class="city-name">${esc(cityName(city))}</span>
+      ${city.localName && city.localName !== cityName(city) ? `<span class="city-local" lang="${esc(city.local)}">${esc(city.localName)}</span>` : ''}
     </button>`;
   }).join('');
 }
 
 function renderStatic() {
-  document.documentElement.lang = LANG;
+  document.documentElement.lang = LANG === 'sr' ? 'sr-Latn' : LANG;
+  renderLangMenu();
   document.querySelectorAll('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
-  document.querySelectorAll('[data-setlang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setlang === LANG)));
+}
+// interface languages: English, German and every language the employers in the data work in
+function renderLangMenu() {
+  const inData = new Set(COMPANIES.flatMap(c => langCodes(c.lang)));
+  const shown = UI_LANGS.filter(([l, , code]) => l === 'en' || l === 'de' || l === LANG || !COMPANIES.length || inData.has(code));
+  const sel = $('#lang-select');
+  const html = shown.map(([l, name]) => `<option value="${l}" lang="${l}">${esc(name)}</option>`).join('');
+  if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
+  sel.value = LANG;
 }
 
 function renderAll() {
@@ -1159,11 +1425,12 @@ $('#skip').addEventListener('click', e => {
 
 // ─── Events ───────────────────────────────────────────────────────────────────
 function setLang(l) {
+  if (!T[l]) return;
   LANG = l;
   try { localStorage.setItem('gc-lang', l); } catch (e) {}
   renderAll();
 }
-document.querySelectorAll('[data-setlang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setlang)));
+$('#lang-select').addEventListener('change', e => setLang(e.target.value));
 
 let typing = null;
 const afterTyping = fn => { clearTimeout(typing); typing = setTimeout(fn, 160); };
@@ -1300,12 +1567,12 @@ $('#sg-again').addEventListener('click', () => {
 });
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
-try { const saved = localStorage.getItem('gc-lang'); if (saved === 'en' || saved === 'de') LANG = saved; } catch (e) {}
+try { const saved = localStorage.getItem('gc-lang'); if (T[saved]) LANG = saved; } catch (e) {}
 // links from the city pages: /?city=<slug>&lang=de|en#map opens the map filtered to that city
 const params = new URLSearchParams(location.search);
-if (params.get('lang') === 'de' || params.get('lang') === 'en') LANG = params.get('lang');
+if (T[params.get('lang')]) LANG = params.get('lang');
 const linkedCity = CITIES.find(c => [citySlug(c.de), citySlug(c.en)].includes(params.get('city')));
-if (linkedCity) { F.city = linkedCity[LANG]; $('#city').value = F.city; syncQuery(); }
+if (linkedCity) { F.city = cityName(linkedCity); $('#city').value = F.city; syncQuery(); }
 if (location.search) history.replaceState(null, '', location.pathname + location.hash);
 route();
 renderAll();

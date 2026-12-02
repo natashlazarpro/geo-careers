@@ -143,7 +143,7 @@ async function handleSuggestion(request, env, cors) {
     careers_url: clean(body.careers_url, LIMITS.careers_url),
     tools: clean(body.tools, LIMITS.tools),
     note: clean(body.note, LIMITS.note),
-    lang: body.lang === "en" ? "en" : "de",
+    lang: ["en", "de", "fr", "es", "ca", "pt", "nl", "sr", "ka"].includes(body.lang) ? body.lang : "en",
   };
   if (!s.company || !s.city) return json({ ok: false, error: "missing_fields" }, 400, cors);
   if (s.careers_url) {

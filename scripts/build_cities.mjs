@@ -317,7 +317,7 @@ function page(c, lang, s, ready) {
   const sec = s.sectors.map(L.sector);
   const url = pageUrl(c, lang), langs = langsOf(c);
   // the map itself is in English or German
-  const mapUrl = `/?city=${c.slugEn}&lang=${lang === 'de' ? 'de' : 'en'}#map`;
+  const mapUrl = `/?city=${c.slugEn}&lang=${lang}#map`;
   const title = L.title(c, s), desc = L.desc(c, s, sec);
   const indexable = s.n >= INDEX_MIN;
   const jsonLd = {
@@ -325,7 +325,10 @@ function page(c, lang, s, ready) {
     name: title.replace(/ \| GeoCareers$/, ''), url, numberOfItems: s.teaser.length,
     itemListElement: s.teaser.map((e, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Organization', name: e.name, address: { '@type': 'PostalAddress', addressLocality: nameIn(c, lang), addressCountry: c.cc || 'DE' } } })),
   };
-  const others = CITIES.filter(x => x !== c && ready.has(x));
+  // other cities, sorted by the name shown on this page
+  const linkLang = x => langsOf(x).includes(lang) ? lang : 'en';
+  const others = CITIES.filter(x => x !== c && ready.has(x))
+    .sort((a, b) => nameIn(a, linkLang(a)).localeCompare(nameIn(b, linkLang(b)), lang));
   return `<!DOCTYPE html>
 <html lang="${L.htmlLang}">
 <head>
@@ -387,7 +390,7 @@ ${langs.map(l => `<link rel="alternate" hreflang="${TXT[l].htmlLang}" href="${pa
   </section>
   ${others.length ? `<section aria-labelledby="cities-h">
     <h2 id="cities-h">${esc(L.others)}</h2>
-    <div class="cities">${others.map(x => { const l = langsOf(x).includes(lang) ? lang : 'en'; return `<a href="${pageUrl(x, l).replace(SITE, '')}">${esc(nameIn(x, l))}</a>`; }).join('')}</div>
+    <div class="cities">${others.map(x => { const l = linkLang(x); return `<a href="${pageUrl(x, l).replace(SITE, '')}">${esc(nameIn(x, l))}</a>`; }).join('')}</div>
   </section>` : ''}
 </main>
 <footer class="wrap">
