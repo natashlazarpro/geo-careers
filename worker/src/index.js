@@ -19,8 +19,9 @@ const MAX_PER_IP_PER_DAY = 10;
 const LIMITS = { company: 150, city: 80, careers_url: 400, tools: 300, note: 1500 };
 
 // Fields sent in the list; everything else only comes through /employer/<i>.
-const LIST_FIELDS = ["c_name", "c_url", "city", "sector", "g_role", "g_stack", "size", "kununu_rate", "sprach", "first_seen", "lon", "lat"];
-const DETAIL_FIELDS = ["c_name", "adress", "postal_code", "kp_url", "kununu_url", "li_url", "eng", "de"];
+const LIST_FIELDS = ["c_name", "c_url", "city", "sector", "g_role", "g_stack", "size", "kununu_rate", "rate", "sprach", "first_seen", "lon", "lat"];
+// rate_url: kununu, or Glassdoor outside German-speaking countries; desc_local: description in the local language (desc_lang)
+const DETAIL_FIELDS = ["c_name", "adress", "postal_code", "kp_url", "kununu_url", "rate_url", "li_url", "eng", "de", "desc_lang", "desc_local"];
 const MAX_IDS = 5;
 
 // companies.json parsed once per Worker instance for a minute, instead of on every request

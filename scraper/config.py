@@ -35,14 +35,51 @@ CITIES = {
     "Freiburg im Breisgau": ("freiburg", 47.9990, 7.8421),
     "Kiel": ("kiel", 54.3233, 10.1228),
 }
+# German cities: the job sources (Arbeitsagentur, LinkedIn) search only these
+JOB_CITIES = list(CITIES)
+CITY_COUNTRY = {c: "Germany" for c in CITIES}
+
+# Other European cities (added Dec 2026): employers come from research, not from job boards
+INTERNATIONAL = {
+    "Vienna": ("vienna", 48.2082, 16.3738, "Austria"),
+    "Graz": ("graz", 47.0707, 15.4395, "Austria"),
+    "Linz": ("linz", 48.3069, 14.2858, "Austria"),
+    "Salzburg": ("salzburg", 47.8095, 13.0550, "Austria"),
+    "Innsbruck": ("innsbruck", 47.2692, 11.4041, "Austria"),
+    "Zurich": ("zurich", 47.3769, 8.5417, "Switzerland"),
+    "Geneva": ("geneva", 46.2044, 6.1432, "Switzerland"),
+    "Basel": ("basel", 47.5596, 7.5886, "Switzerland"),
+    "Lausanne": ("lausanne", 46.5197, 6.6323, "Switzerland"),
+    "Bern": ("bern", 46.9480, 7.4474, "Switzerland"),
+    "Madrid": ("madrid", 40.4168, -3.7038, "Spain"),
+    "Barcelona": ("barcelona", 41.3874, 2.1686, "Spain"),
+    "Lisbon": ("lisbon", 38.7223, -9.1393, "Portugal"),
+    "London": ("london", 51.5072, -0.1276, "United Kingdom"),
+    "Bristol": ("bristol", 51.4545, -2.5879, "United Kingdom"),
+    "Amsterdam": ("amsterdam", 52.3676, 4.9041, "Netherlands"),
+    "Paris": ("paris", 48.8566, 2.3522, "France"),
+    "Belgrade": ("belgrade", 44.7866, 20.4489, "Serbia"),
+    "Tbilisi": ("tbilisi", 41.7151, 44.8271, "Georgia"),
+}
+for _c, (_sheet, _lat, _lon, _country) in INTERNATIONAL.items():
+    CITIES[_c] = (_sheet, _lat, _lon)
+    CITY_COUNTRY[_c] = _country
+# digits of a postcode, to restore leading zeros Excel drops (None = keep as written, e.g. UK / NL / PT)
+POSTAL_DIGITS = {"Germany": 5, "Austria": 4, "Switzerland": 4, "Spain": 5, "France": 5, "Serbia": 5, "Georgia": 4}
+
 CITY_ALIASES = {"munich": "München", "cologne": "Köln", "frankfurt": "Frankfurt am Main",
                 "dusseldorf": "Düsseldorf", "duesseldorf": "Düsseldorf", "hanover": "Hannover",
-                "munster": "Münster", "muenster": "Münster", "freiburg": "Freiburg im Breisgau"}
+                "munster": "Münster", "muenster": "Münster", "freiburg": "Freiburg im Breisgau",
+                "wien": "Vienna", "zürich": "Zurich", "zuerich": "Zurich", "genf": "Geneva", "genève": "Geneva",
+                "geneve": "Geneva", "lissabon": "Lisbon", "lisboa": "Lisbon", "belgrad": "Belgrade", "beograd": "Belgrade",
+                "tiflis": "Tbilisi", "basel-stadt": "Basel"}
 CITY_RADIUS_KM = 25
 
 # Columns of the employer table, in order (same as Natasha's workbook)
 COLUMNS = ["id", "c_name", "c_url", "adress", "postal_code", "city", "sector", "g_role", "g_stack",
-           "size", "kp_url", "kununu_url", "kununu_rate", "li_url", "eng", "de", "sprach"]
+           "size", "kp_url", "kununu_url", "kununu_rate", "li_url", "eng", "de", "sprach",
+           # rating page (kununu, or Glassdoor outside German-speaking countries) and the description in the local language
+           "rate_url", "rate", "desc_lang", "desc_local"]
 # Extra columns the agent maintains to the right
 EXTRA_COLUMNS = ["lat", "lon", "open_jobs", "job_titles", "job_links", "first_seen", "last_seen", "source", "agent_check", "agent_notes"]
 
@@ -53,6 +90,8 @@ SECTORS = ["Renewable Energy", "Development & Social", "Climate", "Surveying & G
            "Environment & Conservation", "GIS", "Geoinformatics", "Remote Sensing", "Hydrology", "Geology",
            "Transport Planning", "Urban & Spatial Planning", "Other"]   # = scraper/branchen.py
 LANGS = ["DE", "ENG", "DE/ENG"]
+# language codes for sprach; several are joined with "/" (e.g. "FR/ENG")
+LANG_CODES = ["DE", "ENG", "FR", "IT", "ES", "CA", "PT", "NL", "SR", "KA"]
 
 # --- Bundesagentur für Arbeit (free) ---------------------------------------
 BA_SEARCH_TERMS = ["GIS", "Geoinformatik", "Geodaten", "ArcGIS", "QGIS", "Kartographie"]

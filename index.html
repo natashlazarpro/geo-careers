@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>GeoCareers — GIS employers in Germany</title>
+  <title>GeoCareers — GIS employers in Germany and Europe</title>
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
@@ -441,7 +441,7 @@
   <section id="view-cities" data-view="cities" hidden>
     <div class="wrap">
       <div class="page-head cities-head">
-        <p class="eyebrow" data-i18n="cities_eyebrow">Twenty cities</p>
+        <p class="eyebrow" data-i18n="cities_eyebrow">39 cities</p>
         <h1 class="title" data-i18n-html="cities_title">Pick a <em>city</em></h1>
       </div>
       <div class="city-grid" id="city-grid"></div>
@@ -517,7 +517,7 @@
 const MAPBOX_TOKEN = '__MAPBOX_TOKEN__';
 const DATA_URL = 'https://data-schield.natashlazar-pro.workers.dev';
 
-// Germany's ten largest cities + ten GIS hubs (same list as scraper/config.py)
+// Germany's ten largest cities + ten GIS hubs + European cities (same list as scraper/config.py)
 const CITIES = [
   { de: 'Berlin',     en: 'Berlin',     keys: ['berlin'], lat: 52.52, lon: 13.405, zoom: 9.4 },
   { de: 'Hamburg',    en: 'Hamburg',    keys: ['hamburg'], lat: 53.5511, lon: 9.9937, zoom: 9.6 },
@@ -540,7 +540,29 @@ const CITIES = [
   { de: 'Münster',    en: 'Münster',    keys: ['münster', 'munster', 'muenster'], lat: 51.9607, lon: 7.6261, zoom: 10.5 },
   { de: 'Freiburg',   en: 'Freiburg',   keys: ['freiburg', 'freiburg im breisgau'], lat: 47.999, lon: 7.8421, zoom: 10.5 },
   { de: 'Kiel',       en: 'Kiel',       keys: ['kiel'], lat: 54.3233, lon: 10.1228, zoom: 10.5 },
+  // Europe (added Dec 2026)
+  { de: 'Wien',       en: 'Vienna',     keys: ['vienna', 'wien'], lat: 48.2082, lon: 16.3738, zoom: 10.0 },
+  { de: 'Graz',       en: 'Graz',       keys: ['graz'], lat: 47.0707, lon: 15.4395, zoom: 10.5 },
+  { de: 'Linz',       en: 'Linz',       keys: ['linz'], lat: 48.3069, lon: 14.2858, zoom: 10.5 },
+  { de: 'Salzburg',   en: 'Salzburg',   keys: ['salzburg'], lat: 47.8095, lon: 13.055, zoom: 10.5 },
+  { de: 'Innsbruck',  en: 'Innsbruck',  keys: ['innsbruck'], lat: 47.2692, lon: 11.4041, zoom: 10.5 },
+  { de: 'Zürich',     en: 'Zurich',     keys: ['zurich', 'zürich', 'zuerich'], lat: 47.3769, lon: 8.5417, zoom: 10.0 },
+  { de: 'Genf',       en: 'Geneva',     keys: ['geneva', 'genf', 'genève', 'geneve'], lat: 46.2044, lon: 6.1432, zoom: 10.5 },
+  { de: 'Basel',      en: 'Basel',      keys: ['basel'], lat: 47.5596, lon: 7.5886, zoom: 10.5 },
+  { de: 'Lausanne',   en: 'Lausanne',   keys: ['lausanne'], lat: 46.5197, lon: 6.6323, zoom: 10.5 },
+  { de: 'Bern',       en: 'Bern',       keys: ['bern', 'berne'], lat: 46.948, lon: 7.4474, zoom: 10.5 },
+  { de: 'Madrid',     en: 'Madrid',     keys: ['madrid'], lat: 40.4168, lon: -3.7038, zoom: 9.8 },
+  { de: 'Barcelona',  en: 'Barcelona',  keys: ['barcelona'], lat: 41.3874, lon: 2.1686, zoom: 10.0 },
+  { de: 'Lissabon',   en: 'Lisbon',     keys: ['lisbon', 'lissabon', 'lisboa'], lat: 38.7223, lon: -9.1393, zoom: 10.0 },
+  { de: 'London',     en: 'London',     keys: ['london'], lat: 51.5072, lon: -0.1276, zoom: 9.6 },
+  { de: 'Bristol',    en: 'Bristol',    keys: ['bristol'], lat: 51.4545, lon: -2.5879, zoom: 10.5 },
+  { de: 'Amsterdam',  en: 'Amsterdam',  keys: ['amsterdam'], lat: 52.3676, lon: 4.9041, zoom: 10.0 },
+  { de: 'Paris',      en: 'Paris',      keys: ['paris'], lat: 48.8566, lon: 2.3522, zoom: 10.0 },
+  { de: 'Belgrad',    en: 'Belgrade',   keys: ['belgrade', 'belgrad', 'beograd'], lat: 44.7866, lon: 20.4489, zoom: 10.5 },
+  { de: 'Tiflis',     en: 'Tbilisi',    keys: ['tbilisi', 'tiflis'], lat: 41.7151, lon: 44.8271, zoom: 10.5 },
 ];
+// language codes in the order they are shown (sprach column)
+const LANG_ORDER = ['DE', 'ENG', 'FR', 'IT', 'ES', 'CA', 'PT', 'NL', 'SR', 'KA'];
 const SIZES = ['1-10', '11-50', '51-200', '201-500', '500+'];
 const ROLES = ['Core product', 'Dedicated team', 'Side tool'];
 
@@ -564,7 +586,7 @@ const T = {
     hero_eyebrow: 'An index of GIS employers',
     hero_title: 'Where maps get <em>made</em>',
     search_label: 'Search a tool, city or employer', search_ph: 'Search a tool, city or employer', explore: 'Explore',
-    all_filters: 'All filters →', skip: 'Skip to content', map_label: 'Map of GIS employers', panel_label: 'Employers', rating_sr: 'kununu rating', show_all_cities: 'Show all cities', prev: '← Previous', next: 'Next →', employers_n: n => `${n} ${n === 1 ? 'employer' : 'employers'}`,
+    all_filters: 'All filters →', skip: 'Skip to content', map_label: 'Map of GIS employers', panel_label: 'Employers', rating_sr: 'Employer rating', show_all_cities: 'Show all cities', prev: '← Previous', next: 'Next →', employers_n: n => `${n} ${n === 1 ? 'employer' : 'employers'}`,
     dir_eyebrow: 'Directory', dir_title: 'Employers',
     city_label: 'Search the city', f_sector: 'Sector', f_hint: 'GIS role, language, company size and tech',
     filters: 'Filters', f_role: 'GIS role', f_lang: 'Language', f_size: 'Size', f_tech: 'Tech',
@@ -572,10 +594,12 @@ const T = {
     clear: 'Clear filters', done: 'Done', sorted: 'Sorted by rating',
     th_employer: 'Employer', th_city: 'City', th_sector: 'Sector', th_role: 'GIS role', th_lang: 'Language', th_rating: 'Rating', th_jobs: 'Jobs',
     no_results: 'No employers match these filters.', loading: 'Loading employers…', d_loading: 'Loading details…', d_error: 'The details could not be loaded. Please try again in a minute.', load_error: 'The employer data could not be loaded. Please try again later.',
-    cities_eyebrow: 'Twenty cities', cities_title: 'Pick a <em>city</em>',
+    cities_eyebrow: '39 cities', cities_title: 'Pick a <em>city</em>',
     coming: 'Coming soon',
     all: 'All', role: { 'Core product': 'Core product', 'Dedicated team': 'Dedicated team', 'Side tool': 'Side tool' },
-    lang: { ENG: 'English', DE: 'German', 'DE/ENG': 'English / German' }, lang_short: { all: 'All', en: 'EN', de: 'DE' },
+    lang: { ENG: 'English', DE: 'German', FR: 'French', IT: 'Italian', ES: 'Spanish', CA: 'Catalan', PT: 'Portuguese', NL: 'Dutch', SR: 'Serbian', KA: 'Georgian' },
+    lang_name: { German: 'German', French: 'French', Spanish: 'Spanish', Catalan: 'Catalan', Portuguese: 'Portuguese', Serbian: 'Serbian', Georgian: 'Georgian', Dutch: 'Dutch', Italian: 'Italian' },
+    in_lang: l => `In ${l}`, reviews_on: s => `Reviews on ${s}`, lang_short: { all: 'All', en: 'EN', de: 'DE' },
     view_jobs: 'View Jobs', view_jobs_row: 'View jobs →', reviews: 'Read Reviews', back: '← Back to list',
     about: 'About the company', tech: 'Tech stack', also_in: 'Also in', no_jobs: 'No jobs page',
   },
@@ -597,7 +621,7 @@ const T = {
     hero_eyebrow: 'Ein Verzeichnis der GIS-Arbeitgeber',
     hero_title: 'Wo Karten <em>entstehen</em>',
     search_label: 'Tool, Stadt oder Arbeitgeber suchen', search_ph: 'Tool, Stadt oder Arbeitgeber suchen', explore: 'Entdecken',
-    all_filters: 'Alle Filter →', skip: 'Zum Inhalt springen', map_label: 'Karte der GIS-Arbeitgeber', panel_label: 'Arbeitgeber', rating_sr: 'kununu-Bewertung', show_all_cities: 'Alle Städte zeigen', prev: '← Zurück', next: 'Weiter →', employers_n: n => `${n} Arbeitgeber`,
+    all_filters: 'Alle Filter →', skip: 'Zum Inhalt springen', map_label: 'Karte der GIS-Arbeitgeber', panel_label: 'Arbeitgeber', rating_sr: 'Arbeitgeber-Bewertung', show_all_cities: 'Alle Städte zeigen', prev: '← Zurück', next: 'Weiter →', employers_n: n => `${n} Arbeitgeber`,
     dir_eyebrow: 'Verzeichnis', dir_title: 'Arbeitgeber',
     city_label: 'Stadt suchen', f_sector: 'Branche', f_hint: 'GIS-Rolle, Sprache, Unternehmensgröße und Tech',
     filters: 'Filter', f_role: 'GIS-Rolle', f_lang: 'Sprache', f_size: 'Größe', f_tech: 'Tech',
@@ -605,10 +629,12 @@ const T = {
     clear: 'Filter zurücksetzen', done: 'Fertig', sorted: 'Nach Bewertung sortiert',
     th_employer: 'Arbeitgeber', th_city: 'Stadt', th_sector: 'Branche', th_role: 'GIS-Rolle', th_lang: 'Sprache', th_rating: 'Bewertung', th_jobs: 'Stellen',
     no_results: 'Keine Arbeitgeber entsprechen diesen Filtern.', loading: 'Arbeitgeber werden geladen…', d_loading: 'Details werden geladen…', d_error: 'Die Details konnten nicht geladen werden. Bitte in einer Minute erneut versuchen.', load_error: 'Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.',
-    cities_eyebrow: 'Zwanzig Städte', cities_title: 'Wähle eine <em>Stadt</em>',
+    cities_eyebrow: '39 Städte', cities_title: 'Wähle eine <em>Stadt</em>',
     coming: 'Demnächst',
     all: 'Alle', role: { 'Core product': 'Kernprodukt', 'Dedicated team': 'GIS-Team', 'Side tool': 'Nebentool' },
-    lang: { ENG: 'Englisch', DE: 'Deutsch', 'DE/ENG': 'Englisch / Deutsch' }, lang_short: { all: 'Alle', en: 'EN', de: 'DE' },
+    lang: { ENG: 'Englisch', DE: 'Deutsch', FR: 'Französisch', IT: 'Italienisch', ES: 'Spanisch', CA: 'Katalanisch', PT: 'Portugiesisch', NL: 'Niederländisch', SR: 'Serbisch', KA: 'Georgisch' },
+    lang_name: { German: 'Deutsch', French: 'Französisch', Spanish: 'Spanisch', Catalan: 'Katalanisch', Portuguese: 'Portugiesisch', Serbian: 'Serbisch', Georgian: 'Georgisch', Dutch: 'Niederländisch', Italian: 'Italienisch' },
+    in_lang: l => `Auf ${l}`, reviews_on: s => `Bewertungen auf ${s}`, lang_short: { all: 'Alle', en: 'EN', de: 'DE' },
     view_jobs: 'Stellen ansehen', view_jobs_row: 'Stellen →', reviews: 'Bewertungen', back: '← Zurück zur Liste',
     about: 'Über das Unternehmen', tech: 'Tech-Stack', also_in: 'Auch in', no_jobs: 'Keine Stellenseite',
   },
@@ -648,7 +674,9 @@ const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const sectorParts = s => String(s || '').split('/').map(p => p.trim()).filter(Boolean);
 const sectorText = s => LANG === 'de' ? sectorParts(s).map(p => SECTOR_DE[p] || p).join(' / ') : sectorParts(s).join(' / ');
 const roleText = r => (r && t('role')[r]) || r || '';
-const langText = l => t('lang')[l] || l || '';
+const langCodes = l => String(l || '').split('/').map(x => x.trim()).filter(Boolean);
+const langText = l => langCodes(l).map(x => t('lang')[x] || x).join(' / ');
+const langShort = l => langCodes(l).map(x => x === 'ENG' ? 'EN' : x).join(' / ');
 const CITY_CACHE = new Map();
 const cityOf = name => {
   if (CITY_CACHE.has(name)) return CITY_CACHE.get(name);
@@ -694,7 +722,7 @@ const visible = () => sortByRating(COMPANIES.filter(matches));
 
 // ─── Map ──────────────────────────────────────────────────────────────────────
 mapboxgl.accessToken = MAPBOX_TOKEN;
-const map = new mapboxgl.Map({ container: 'mapbox', style: 'mapbox://styles/mapbox/light-v11', center: [10.4, 51.1], zoom: 4.6 });
+const map = new mapboxgl.Map({ container: 'mapbox', style: 'mapbox://styles/mapbox/light-v11', center: [12, 48.5], zoom: 3.7 });
 map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
 map.on('moveend', () => { if (loadState === 'ready' && selectedId === null) renderPanel(); });
 // Employers are drawn by the map itself (one WebGL layer) instead of one HTML element each:
@@ -778,8 +806,9 @@ function select(id, opts = {}) {
 const BY_SRC = new Map();
 function applyDetail(c, d) {
   c.address = d.adress || '';
-  c.careers = d.kp_url || ''; c.kununu = d.kununu_url || ''; c.linkedin = d.li_url || '';
+  c.careers = d.kp_url || ''; c.kununu = d.rate_url || d.kununu_url || ''; c.linkedin = d.li_url || '';
   c.about_en = d.eng || ''; c.about_de = d.de || '';
+  c.local_lang = d.desc_lang || ''; c.about_local = d.desc_local || '';
   c._detail = true; c._detailErr = false;
 }
 async function loadDetails(c) {
@@ -810,6 +839,9 @@ async function loadDetails(c) {
 
 function detailHTML(c) {
   const about = LANG === 'de' ? (c.about_de || c.about_en) : (c.about_en || c.about_de);
+  // description in the local language (French in Paris, Serbian in Belgrade …), unless it is the text already shown
+  const local = c.about_local && c.about_local !== about && !(LANG === 'de' && c.local_lang === 'German') ? c.about_local : '';
+  const localLabel = local ? t('in_lang')(t('lang_name')[c.local_lang] || c.local_lang) : '';
   // kununu and LinkedIn describe the whole company, so an office without them borrows them from another office
   const sib = siblingsOf(c);
   const pick = f => c[f] || (sib.find(x => x[f]) || {})[f];
@@ -820,8 +852,9 @@ function detailHTML(c) {
   for (const x of sib) if (x.city !== c.city && !elsewhere.some(o => o.city === x.city)) elsewhere.push(x);
   const meta = [c.size, langText(c.lang)].filter(Boolean).map(esc);
   if (rating) meta.push(`<span class="star">${starSvg}<span class="sr-only">${esc(t('rating_sr'))} </span>${esc(rating)}</span>`);
+  const revSite = rev ? (/glassdoor\./i.test(rev) ? 'Glassdoor' : /kununu\./i.test(rev) ? 'kununu' : '') : '';
   const second = [
-    rev ? `<a class="btn btn-ghost" href="${esc(rev)}" target="_blank" rel="noopener">${esc(t('reviews'))}</a>` : '',
+    rev ? `<a class="btn btn-ghost" href="${esc(rev)}" target="_blank" rel="noopener">${esc(revSite ? t('reviews_on')(revSite) : t('reviews'))}</a>` : '',
     li ? `<a class="btn btn-ghost" href="${esc(li)}" target="_blank" rel="noopener">LinkedIn</a>` : '',
   ].join('');
   return `
@@ -836,6 +869,7 @@ function detailHTML(c) {
     </div>
     ${pending ? `<p class="d-addr" role="status">${esc(t(c._detailErr ? 'd_error' : 'd_loading'))}</p>` : ''}
     ${about ? `<div class="d-block"><span class="label">${esc(t('about'))}</span><p class="d-about">${esc(about)}</p></div>` : ''}
+    ${local ? `<div class="d-block"><span class="label">${esc(localLabel)}</span><p class="d-about" lang="${esc(({ French: 'fr', Spanish: 'es', Catalan: 'ca', Portuguese: 'pt', Serbian: 'sr-Latn', Georgian: 'ka', Dutch: 'nl', Italian: 'it', German: 'de' })[c.local_lang] || '')}">${esc(local)}</p></div>` : ''}
     ${c.tech.length ? `<div class="d-block"><span class="label">${esc(t('tech'))}</span><div class="tags">${c.tech.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>` : ''}
     <div class="actions">
       ${jobs ? `<a class="btn" href="${esc(jobs)}" target="_blank" rel="noopener">${esc(t('view_jobs'))}</a>`
@@ -962,9 +996,8 @@ function groupEmployers(list) {
     const sectors = [...new Set(items.flatMap(c => sectorParts(c.sector)))];
     const roles = items.map(c => c.role).filter(Boolean);
     const role = roles.sort((a, b) => roles.filter(r => r === b).length - roles.filter(r => r === a).length)[0] || '';
-    const langs = items.map(c => c.lang || '');
-    const lang = langs.some(l => l === 'DE/ENG') || (langs.some(l => /ENG/.test(l)) && langs.some(l => /DE/.test(l))) ? 'DE/ENG'
-      : langs.find(l => l) || '';
+    const codes = new Set(items.flatMap(c => langCodes(c.lang)));
+    const lang = LANG_ORDER.filter(x => codes.has(x)).concat([...codes].filter(x => !LANG_ORDER.includes(x))).join('/');
     const ratings = items.map(c => c.rating).filter(r => r);
     const rating = ratings.length ? Math.max(...ratings.map(Number)) : null;
     const withJobs = items.find(c => c.hasJobs);
@@ -1042,7 +1075,7 @@ function renderDirectory() {
       <td>${esc(c.cities.join(', '))}</td>
       <td class="muted">${esc(sectorText(c.sector))}</td>
       <td class="muted">${esc(roleText(c.role))}</td>
-      <td class="muted">${esc(c.lang === 'DE/ENG' ? 'EN / DE' : c.lang === 'ENG' ? 'EN' : c.lang || '')}</td>
+      <td class="muted">${esc(langShort(c.lang))}</td>
       <td class="muted">${esc(c.size.replace('-', '–'))}</td>
       <td class="muted">${c.rating ? `<span class="star">${starSvg}<span class="sr-only">${esc(t('rating_sr'))} </span>${esc(c.rating)}</span>` : '–'}</td>
       <td class="right">${jobs ? `<a href="${esc(jobs)}" target="_blank" rel="noopener">${esc(t('view_jobs_row'))}</a>` : '<span style="color:var(--muted)">–</span>'}</td>
@@ -1296,11 +1329,13 @@ async function loadData() {
       tech:     (c.g_stack || '').split(',').map(x => x.trim()).filter(Boolean),
       size:     c.size,
       careers:  c.kp_url,
-      kununu:   c.kununu_url,
-      rating:   c.kununu_rate ? parseFloat(c.kununu_rate) : null,
+      kununu:   c.rate_url || c.kununu_url,
+      rating:   (c.rate ?? c.kununu_rate) ? parseFloat(c.rate ?? c.kununu_rate) : null,
       linkedin: c.li_url,
       about_en: c.eng,
       about_de: c.de,
+      local_lang:  c.desc_lang,
+      about_local: c.desc_local,
       lang:     c.sprach,
       added:    c.first_seen || '',
       lat:      parseFloat(c.lat),

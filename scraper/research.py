@@ -10,7 +10,7 @@ import json
 import sys
 
 from . import agent, config, excel
-from .build import apply_research, blank, company_key, domain, same_company
+from .build import SHARED_DOMAINS, apply_research, blank, company_key, domain, same_company
 
 
 FILL_COLUMNS = ["c_url", "adress", "postal_code", "g_stack", "size", "kp_url", "li_url"]
@@ -22,8 +22,11 @@ def pending(limit=25):
     employers with empty columns (task "fill"), newest cities first."""
     cache = agent.load_cache()
     rows, verify, fill = [], [], []
-    order = {city: i for i, city in enumerate(reversed(list(config.CITIES)))}   # newest cities first
+    order = {city: i for i, city in enumerate(reversed(config.JOB_CITIES))}   # newest cities first
+    german = {config.CITIES[c][0] for c in config.JOB_CITIES}   # the European cities have their own research runs
     for sheet, df in excel.read_city_sheets().items():
+        if sheet not in german:
+            continue
         for _, r in df.iterrows():
             key = f"{company_key(r['c_name'])}|{r['city']}"
             if r["agent_check"] == "pending":
@@ -59,7 +62,7 @@ def targets():
     out = {}
     for sheet, df in excel.read_city_sheets().items():
         city = next((c for c, (sh, _, _) in config.CITIES.items() if sh == sheet), None)
-        if city and len(df) < TARGET_PER_CITY:
+        if city in config.JOB_CITIES and len(df) < TARGET_PER_CITY:
             out[city] = TARGET_PER_CITY - len(df)
     return out
 
@@ -70,28 +73,33 @@ def validate(rec):
     required = (("key", "c_name", "city") if rec.get("task") == "fill"
                 else ("c_name", "city", "new_name") if rec.get("task") == "rename"
                 else ("key", "c_name", "city", "confidence") if rec.get("task") == "verify"
-                else ("key", "c_name", "city", "eng", "de", "confidence"))
+                else ("key", "c_name", "city", "eng", "de", "confidence")
+                if config.CITY_COUNTRY.get(rec.get("city")) == "Germany"
+                else ("key", "c_name", "city", "eng", "confidence"))   # outside Germany: desc_local instead of de
     for f in required:
         if blank(rec.get(f)):
             problems.append(f"missing {f}")
-    allowed = {"size": config.SIZES, "g_role": config.G_ROLES, "sprach": config.LANGS,
-               "confidence": ["high", "medium", "low"]}
+    allowed = {"size": config.SIZES, "g_role": config.G_ROLES, "confidence": ["high", "medium", "low"]}
     for f, values in allowed.items():
         if not blank(rec.get(f)) and rec[f] not in values:
             problems.append(f"{f}={rec[f]!r} not in {values}")
-    for f in ("c_url", "kp_url", "kununu_url", "li_url"):
+    if not blank(rec.get("sprach")) and any(p not in config.LANG_CODES for p in str(rec["sprach"]).split("/")):
+        problems.append(f"sprach={rec['sprach']!r}: use codes from {config.LANG_CODES} joined with '/'")
+    for f in ("rate", "kununu_rate"):
+        if not blank(rec.get(f)):
+            try:
+                if not 1 <= float(str(rec[f]).replace(",", ".")) <= 5:
+                    problems.append(f"{f} must be 1-5")
+            except ValueError:
+                problems.append(f"{f} must be a number")
+    for f in ("c_url", "kp_url", "kununu_url", "li_url", "rate_url"):
         v = rec.get(f)
         if not blank(v) and not str(v).startswith("http"):
             problems.append(f"{f} must be a full URL")
     if not blank(rec.get("kp_url")) and "linkedin." in str(rec["kp_url"]):
         problems.append("kp_url must be the company's own careers page, not LinkedIn")
-    if not blank(rec.get("kununu_rate")):
-        try:
-            if not 1 <= float(str(rec["kununu_rate"]).replace(",", ".")) <= 5:
-                problems.append("kununu_rate must be 1-5")
-        except ValueError:
-            problems.append("kununu_rate must be a number")
-    if not blank(rec.get("postal_code")) and not str(rec["postal_code"]).isdigit():
+    if (not blank(rec.get("postal_code")) and config.CITY_COUNTRY.get(rec.get("city"), "Germany") == "Germany"
+            and not str(rec["postal_code"]).isdigit()):
         problems.append("postal_code must be digits only")
     return problems
 
@@ -187,8 +195,13 @@ def add_new_employers(records):
             continue
         df = frames[sheet]
         key, dom = company_key(rec["c_name"]), domain(rec.get("c_url"))
-        match = next((i for i in df.index if same_company(company_key(df.at[i, "c_name"]), key)
-                      or (dom and domain(df.at[i, "c_url"]) == dom)), None)
+        def same(i):
+            other = domain(df.at[i, "c_url"])
+            if dom and other and dom != other:          # different websites: different employers (TU Graz vs Uni Graz)
+                return False
+            return (same_company(company_key(df.at[i, "c_name"]), key)
+                    or bool(dom and other == dom and dom not in SHARED_DOMAINS))
+        match = next((i for i in df.index if same(i)), None)
         if match is None:
             max_id = pd.to_numeric(df["id"], errors="coerce").max()
             row = {c: None for c in df.columns}

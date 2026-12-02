@@ -98,11 +98,22 @@ def g_stack(value):
 
 
 def sprach(value):
+    """Language codes joined with "/" (DE, ENG, FR, IT, ES, CA, PT, NL, SR, KA), order kept, duplicates dropped."""
     v = str(value or "").strip().upper().replace(" ", "")
     if not v or v == "NAN":
         return None
-    has_de, has_en = "DE" in v, "EN" in v
-    return "DE/ENG" if has_de and has_en else "DE" if has_de else "ENG" if has_en else None
+    words = {"EN": "ENG", "ENGLISH": "ENG", "ENGLISCH": "ENG", "GER": "DE", "GERMAN": "DE", "DEUTSCH": "DE",
+             "FRENCH": "FR", "FRANZÖSISCH": "FR", "ITALIAN": "IT", "SPANISH": "ES", "CATALAN": "CA",
+             "PORTUGUESE": "PT", "DUTCH": "NL", "SERBIAN": "SR", "GEORGIAN": "KA"}
+    out = []
+    for part in re.split(r"[/,;+&]|UND|AND", v):
+        code = words.get(part, part)
+        if code in config.LANG_CODES and code not in out:
+            out.append(code)
+    if not out:   # free text such as "Deutsch (C1), Englisch"
+        has_de, has_en = "DE" in v, "EN" in v
+        return "DE/ENG" if has_de and has_en else "DE" if has_de else "ENG" if has_en else None
+    return "/".join(out)
 
 
 def size(value):
@@ -134,9 +145,11 @@ def url(value, col):
     if not v.startswith("http"):
         v = "https://" + v
     if col == "li_url":
-        if "linkedin.com/company/" not in v:
+        kind = next((k for k in ("company", "school") if f"linkedin.com/{k}/" in v), None)
+        if not kind:
             return None
-        v = "https://www.linkedin.com/company/" + v.split("linkedin.com/company/")[1].strip("/") + "/"
+        slug = re.sub(r"/(home|about|jobs|posts)/?$", "", v.split(f"linkedin.com/{kind}/")[1].split("?")[0].strip("/"))
+        v = f"https://www.linkedin.com/{kind}/" + slug.strip("/") + "/"
     return v
 
 
@@ -146,14 +159,21 @@ def clean_frame(df):
     df["sprach"] = df["sprach"].map(sprach)
     df["size"] = df["size"].map(size)
     df["kununu_rate"] = df["kununu_rate"].map(kununu_rate)
-    for col in ("c_url", "kp_url", "kununu_url", "li_url"):
+    df["rate"] = df["rate"].map(kununu_rate)
+    for col in ("c_url", "kp_url", "kununu_url", "li_url", "rate_url"):
         df[col] = df[col].map(lambda v, c=col: url(v, c))
     for col in ("sector", "adress", "c_name"):
         df[col] = df[col].map(lambda v: v.strip() if isinstance(v, str) else v)
     # sort into the GeoCareers branches (an empty sector stays empty, so research can still fill it)
     df["sector"] = [s if pd.isna(s) or not str(s).strip() else branchen.classify(s, n, None if pd.isna(d) else d)
                     for s, n, d in zip(df["sector"], df["c_name"], df["eng"])]
-    df["postal_code"] = df["postal_code"].map(
-        lambda v: None if v is None or (isinstance(v, float) and pd.isna(v))
-        else str(int(v)).zfill(5) if isinstance(v, (int, float)) else str(v).strip())
+    def postal(v, city):
+        if v is None or (isinstance(v, float) and pd.isna(v)):
+            return None
+        digits = config.POSTAL_DIGITS.get(config.CITY_COUNTRY.get(str(city).split(",")[0].strip(), "Germany"))
+        if isinstance(v, (int, float)):
+            return str(int(v)).zfill(digits) if digits else str(int(v))
+        v = str(v).strip()
+        return v.zfill(digits) if digits and v.isdigit() else v
+    df["postal_code"] = [postal(v, c) for v, c in zip(df["postal_code"], df["city"])]
     return df.astype(object).where(df.notna(), None)

@@ -117,6 +117,8 @@ def main():
     frames = excel.read_city_sheets()
     todo = []
     only = {c.strip().lower() for c in args.cities.split(",") if c.strip()}
+    if not only:   # by default only the German sheets; name a European sheet (e.g. vienna) to include it
+        only = {config.CITIES[c][0] for c in config.JOB_CITIES}
     for sheet, df in frames.items():
         if only and sheet not in only:
             continue

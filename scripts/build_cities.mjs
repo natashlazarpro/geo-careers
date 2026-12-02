@@ -65,7 +65,7 @@ function cityStats(rows, city) {
   for (const r of offices) {
     const key = norm(baseName(r.c_name));
     const prev = byName.get(key);
-    const rating = parseFloat(r.kununu_rate) || 0;
+    const rating = parseFloat(r.rate ?? r.kununu_rate) || 0;
     if (!prev || rating > prev.rating) byName.set(key, { name: baseName(r.c_name), sector: r.sector || '', rating });
   }
   const employers = [...byName.values()];

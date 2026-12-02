@@ -45,7 +45,7 @@ def is_gis_job(title):
 
 def collect(use_linkedin):
     found = []
-    for city in config.CITIES:
+    for city in config.JOB_CITIES:          # the job boards cover Germany only
         try:
             jobs = ba_api.fetch(city)
             print(f"[BA] {city}: {len(jobs)} postings")
@@ -58,7 +58,7 @@ def collect(use_linkedin):
             print("[LinkedIn] SOCIALCRAWL_API_KEY not set - skipping", file=sys.stderr)
         else:
             budget = config.SOCIALCRAWL_MAX_CREDITS
-            for city in config.CITIES:
+            for city in config.JOB_CITIES:
                 if budget < 10:
                     print("[LinkedIn] credit budget used up - stopping")
                     break
@@ -203,7 +203,7 @@ def merge_duplicates(df):
         if not is_new[i]:
             continue
         same = [k for k in df.index if k != i and k not in drop
-                and ((doms[i] and doms[k] == doms[i]) or (names[i] and names[k] == names[i]))
+                and ((doms[i] and doms[k] == doms[i] and doms[i] not in SHARED_DOMAINS) or (names[i] and names[k] == names[i]))
                 and (not is_new[k] or k < i)]
         twin = min(same, key=lambda k: (is_new[k], k)) if same else None
         if twin is None:
@@ -221,8 +221,10 @@ def merge_duplicates(df):
 
 # City websites are shared by unrelated city offices, so they never join two rows into one company.
 SHARED_DOMAINS = {"l.de", "dortmund.de", "essen.de", "leipzig.de", "muenchen.de", "hamburg.de", "berlin.de",
-                  "stadt-koeln.de", "frankfurt.de", "stuttgart.de", "duesseldorf.de"}
-COMPANY_WIDE = (("kununu_url", "kununu_rate"), ("li_url",))   # values that describe the whole company, not one office
+                  "stadt-koeln.de", "frankfurt.de", "stuttgart.de", "duesseldorf.de",
+                  # public administrations abroad: one domain, many separate offices
+                  "wien.gv.at", "zh.ch", "stadt-zuerich.ch", "baselland.ch", "bs.ch", "be.ch", "bern.ch", "gov.uk"}
+COMPANY_WIDE = (("kununu_url", "kununu_rate"), ("rate_url", "rate"), ("li_url",))   # values that describe the whole company, not one office
 
 
 def share_company_values(frames):

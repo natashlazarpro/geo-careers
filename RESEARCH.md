@@ -62,7 +62,9 @@ and tech pages and list the tools they name (ArcGIS Pro, QGIS, PostGIS, FME, Pyt
 | li_url | `https://www.linkedin.com/company/...` |
 | eng | 2–3 factual sentences in English: what they do, for whom, how GIS/geodata fits in |
 | de | the same in German |
-| sprach | working language required in their GIS job ads: `DE`, `ENG` or `DE/ENG` |
+| sprach | working language required in their GIS job ads: `DE`, `ENG` or `DE/ENG` (outside Germany also `FR`, `IT`, `ES`, `CA`, `PT`, `NL`, `SR`, `KA`, joined with `/`) |
+| rate_url / rate | outside Germany: kununu page and score (Austria, Switzerland) or Glassdoor reviews page and score, only from pages or search results you saw |
+| desc_lang / desc_local | outside Germany: language name (e.g. `French`) and the 2–3 sentence description in that language |
 | confidence | `high` / `medium` / `low` — how sure you are it's the right company and office |
 | notes | anything uncertain, e.g. "several offices, chose the Berlin one" |
 

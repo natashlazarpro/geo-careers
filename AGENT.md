@@ -1,7 +1,13 @@
 # GeoCareers employer agent
 
-Finds GIS jobs in Germany's 10 largest cities, researches every employer it hasn't seen before,
+Finds GIS jobs in 20 German cities, researches every employer it hasn't seen before,
 and keeps the workbook `gis_employers.xlsx` up to date (one sheet per city, your column layout).
+
+**European cities (since Dec 2026):** Vienna, Graz, Linz, Salzburg, Innsbruck, Zurich, Geneva, Basel, Lausanne, Bern,
+Madrid, Barcelona, Lisbon, London, Bristol, Amsterdam, Paris, Belgrade and Tbilisi have their own sheets too
+(`config.INTERNATIONAL`). Their employers come only from research (no job-board search), are geocoded with their
+country, and use four extra columns: `rate_url` / `rate` (kununu, or Glassdoor outside German-speaking countries)
+and `desc_lang` / `desc_local` (the description in the local language; `de` stays empty unless the language is German).
 
 **Where the data lives:** in Cloudflare Workers KV (namespace `geocareers-data`), not in this repo.
 The `data-schield` Worker (`worker/`) serves only the map data, and only to geocareers.app.

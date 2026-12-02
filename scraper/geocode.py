@@ -24,8 +24,14 @@ def geocode_companies(df):
     def s(col):
         return df[col].fillna("").astype(str).str.strip().str.replace(r"\.0$", "", regex=True)
 
-    df["query"] = s("adress") + ", " + s("postal_code") + " " + s("city") + ", Germany"
+    country = df["city"].map(lambda c: config.CITY_COUNTRY.get(str(c).split(",")[0].strip(), "Germany"))
+    df["query"] = s("adress") + ", " + s("postal_code") + " " + s("city") + ", " + country
     df["query_alt"] = df["query"].str.replace("ß", "ss")
+    # outside Germany research addresses often start with a building or floor: fall back to the last part of the
+    # address (the street), then to the postcode alone
+    df["query_street"] = s("adress").str.split(",").str[-1].str.strip() + ", " + s("postal_code") + " " + s("city").str.split(",").str[0] + ", " + country
+    df["query_pc"] = s("postal_code") + ", " + country
+    abroad = country != "Germany"
 
     def geocode(address, geocoder, retries=2):
         for _ in range(retries):
@@ -41,9 +47,13 @@ def geocode_companies(df):
         lat, lon = geocode(df.at[idx, "query"], nom)
         if lat is None:  # fallback: Photon with alternative spelling
             lat, lon = geocode(df.at[idx, "query_alt"], photon)
+        if lat is None and abroad[idx] and "," in str(df.at[idx, "adress"]):
+            lat, lon = geocode(df.at[idx, "query_street"], nom)
+        if lat is None and abroad[idx] and str(df.at[idx, "postal_code"] or "").strip():
+            lat, lon = geocode(df.at[idx, "query_pc"], nom)
         df.at[idx, "lat"], df.at[idx, "lon"] = lat, lon
 
-    return df.drop(columns=["query", "query_alt"])
+    return df.drop(columns=["query", "query_alt", "query_street", "query_pc"])
 
 
 def to_geodataframe(df):
