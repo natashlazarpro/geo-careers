@@ -8,7 +8,12 @@
   "build": { "command": "sh scripts/build_site.sh" },
   "assets": {
     "directory": "./public",
-    "not_found_handling": "single-page-application"
+    // city pages are public/<lang>/<city>/index.html: serve them at /de/berlin (200) and redirect /de/berlin/ there,
+    // matching the sitemap, canonical and hreflang URLs
+    "html_handling": "drop-trailing-slash",
+    // unknown paths get public/404.html (written by scripts/build_cities.mjs) with status 404;
+    // the map's views are #map / #employers / #cities on "/", so they don't need an SPA fallback
+    "not_found_handling": "404-page"
   },
   // Lets Cloudflare build a preview for non-main branches (wrangler preview needs this block; it can stay empty).
   "previews": {}

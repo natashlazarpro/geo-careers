@@ -9,6 +9,8 @@
 // and links stay on the map. If the data can't be loaded the build fails, so Cloudflare keeps
 // the last good version online.
 //
+// Also writes public/404.html (the page for unknown paths).
+//
 // Usage: node scripts/build_cities.mjs [--data local.json] [--out public]
 
 import fs from 'node:fs';
@@ -402,6 +404,68 @@ ${langs.map(l => `<link rel="alternate" hreflang="${TXT[l].htmlLang}" href="${pa
 `;
 }
 
+// ── 404 page ─────────────────────────────────────────────────────────────────────────
+// public/404.html: served with status 404 for unknown paths (wrangler.jsonc: not_found_handling "404-page").
+// It can be shown at any depth (/de/unknown/x), so every link and asset uses an absolute path.
+function notFoundPage(ready) {
+  const L = TXT.en;
+  const cities = CITIES.filter(c => ready.has(c)).sort((a, b) => a.en.localeCompare(b.en, 'en'));
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Page not found | GeoCareers</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<style>${CSS}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px}
+.actions .cta{margin-top:0}
+.ghost-btn{display:inline-flex;align-items:center;height:48px;padding:0 22px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);text-decoration:none;font-size:14px}
+.ghost-btn:hover{border-color:#d9d9d4}
+@media (max-width:640px){.actions .cta,.ghost-btn{width:100%;justify-content:center}}</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="head-l">
+    <a class="logo" href="/">GeoCareers</a>
+    <a class="support" href="${SUPPORT}" target="_blank" rel="noopener"><span aria-hidden="true">🐍</span>${esc(L.support)}</a>
+  </div>
+  <nav aria-label="${esc(L.navLabel)}">
+    ${L.nav.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join('\n    ')}
+    <a class="ghost" href="${FEEDBACK}" target="_blank" rel="noopener">${esc(L.feedback)}</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section>
+    <p class="eyebrow">Error 404</p>
+    <h1>Page not <em>found</em></h1>
+    <p class="intro">This page doesn't exist or has moved. The map has every employer, and each city has its own page.</p>
+    <p class="intro" lang="de" style="margin-top:8px;font-size:15px;color:var(--muted)">Diese Seite gibt es nicht. Alle Arbeitgeber findest du auf der Karte.</p>
+    <div class="actions">
+      <a class="cta" href="/#map">Open the map →</a>
+      <a class="ghost-btn" href="/#cities">All cities</a>
+    </div>
+  </section>
+  ${cities.length ? `<section aria-labelledby="cities-h">
+    <h2 id="cities-h">City pages</h2>
+    <div class="cities">${cities.map(c => `<a href="${pageUrl(c, 'en').replace(SITE, '')}">${esc(c.en)}</a>`).join('')}</div>
+  </section>` : ''}
+</main>
+<footer class="wrap">
+  <span><a href="${FEEDBACK}" target="_blank" rel="noopener">${esc(L.feedback)}</a> · <a href="${SUPPORT}" target="_blank" rel="noopener">${esc(L.support)}</a></span>
+  <a class="mark" href="/">geocareers.app</a>
+</footer>
+</body>
+</html>
+`;
+}
+
 // ── Build ────────────────────────────────────────────────────────────────────────────
 const rows = await loadRows();
 const stats = new Map(CITIES.map(c => [c, cityStats(rows, c)]));
@@ -420,6 +484,8 @@ for (const c of ready) {
 for (const c of CITIES) if (!ready.has(c)) console.log(`${c.de.padEnd(11)}   0 employers  (no page)`);
 
 fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, '404.html'), notFoundPage(ready));
+console.log('404.html written');
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemap.map(u => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`).join('\n')}
