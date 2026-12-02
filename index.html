@@ -1095,12 +1095,10 @@ async function loadDetails(c) {
 }
 
 function detailHTML(c) {
+  // only the description in the site's language (English when there is none in that language)
   const about = LANG === 'de' ? (c.about_de || c.about_en)
     : LOCAL_LANG_UI[c.local_lang] === LANG && c.about_local ? c.about_local
     : (c.about_en || c.about_de);
-  // description in the local language (French in Paris, Serbian in Belgrade …), unless it is the text already shown
-  const local = c.about_local && c.about_local !== about && !(LANG === 'de' && c.local_lang === 'German') ? c.about_local : '';
-  const localLabel = local ? t('in_lang')(t('lang_name')[c.local_lang] || c.local_lang) : '';
   // kununu and LinkedIn describe the whole company, so an office without them borrows them from another office
   const sib = siblingsOf(c);
   const pick = f => c[f] || (sib.find(x => x[f]) || {})[f];
@@ -1127,7 +1125,6 @@ function detailHTML(c) {
     </div>
     ${pending ? `<p class="d-addr" role="status">${esc(t(c._detailErr ? 'd_error' : 'd_loading'))}</p>` : ''}
     ${about ? `<div class="d-block"><span class="label">${esc(t('about'))}</span><p class="d-about">${esc(about)}</p></div>` : ''}
-    ${local ? `<div class="d-block"><span class="label">${esc(localLabel)}</span><p class="d-about" lang="${esc(({ French: 'fr', Spanish: 'es', Catalan: 'ca', Portuguese: 'pt', Serbian: 'sr-Latn', Georgian: 'ka', Dutch: 'nl', Italian: 'it', German: 'de' })[c.local_lang] || '')}">${esc(local)}</p></div>` : ''}
     ${c.tech.length ? `<div class="d-block"><span class="label">${esc(t('tech'))}</span><div class="tags">${c.tech.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>` : ''}
     <div class="actions">
       ${jobs ? `<a class="btn" href="${esc(jobs)}" target="_blank" rel="noopener">${esc(t('view_jobs'))}</a>`
