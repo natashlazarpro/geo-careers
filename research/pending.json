@@ -21,6 +21,26 @@
  },
  {
   "task": "research",
+  "key": "bav dienstsitz aurich|Berlin",
+  "c_name": "BAV Dienstsitz Aurich",
+  "city": "Berlin",
+  "address_from_job_ad": null,
+  "open_jobs": 1,
+  "job_titles": "Vermessungstechniker/in (m/w/d) oder Geomatiker/in (m/w/d) f. d. Bereich Gewässervermessung",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004096954-S"
+ },
+ {
+  "task": "research",
+  "key": "dis|Berlin",
+  "c_name": "DIS AG Germany",
+  "city": "Berlin",
+  "address_from_job_ad": null,
+  "open_jobs": 1,
+  "job_titles": "Mitarbeiter (m/w/d) Geodatenmanagement & Kartenvisualisierung",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12288-5017519317-S"
+ },
+ {
+  "task": "research",
   "key": "ka resources|Hamburg",
   "c_name": "KA Resources",
   "city": "Hamburg",
