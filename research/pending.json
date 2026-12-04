@@ -41,6 +41,16 @@
  },
  {
   "task": "research",
+  "key": "siemens energy global|Berlin",
+  "c_name": "Siemens Energy Global GmbH & Co. KG",
+  "city": "Berlin",
+  "address_from_job_ad": null,
+  "open_jobs": 1,
+  "job_titles": "Sekundärtechniker (w/m/d) Gas Insulated Switchgears (GIS) & Air Insulated Switchgears (AIS)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/15170-500277706-S"
+ },
+ {
+  "task": "research",
   "key": "ka resources|Hamburg",
   "c_name": "KA Resources",
   "city": "Hamburg",
