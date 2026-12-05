@@ -101,6 +101,16 @@
  },
  {
   "task": "research",
+  "key": "deutsche bahn|Düsseldorf",
+  "c_name": "Deutsche Bahn AG",
+  "city": "Düsseldorf",
+  "address_from_job_ad": null,
+  "open_jobs": 1,
+  "job_titles": "Sachbearbeiter:in Geoinformationssysteme (GIS)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12456-1661162-1-S"
+ },
+ {
+  "task": "research",
   "key": "stadt leipzig personalamt abteilung personalgewinnung|Leipzig",
   "c_name": "Stadt Leipzig Personalamt Abteilung Personalgewinnung",
   "city": "Leipzig",
