@@ -111,6 +111,16 @@
  },
  {
   "task": "research",
+  "key": "swk|Düsseldorf",
+  "c_name": "SWK AG",
+  "city": "Düsseldorf",
+  "address_from_job_ad": null,
+  "open_jobs": 1,
+  "job_titles": "Systemadministrator Geoinformationssysteme (w|m|d)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20957-44616918-127-S"
+ },
+ {
+  "task": "research",
   "key": "stadt leipzig personalamt abteilung personalgewinnung|Leipzig",
   "c_name": "Stadt Leipzig Personalamt Abteilung Personalgewinnung",
   "city": "Leipzig",
