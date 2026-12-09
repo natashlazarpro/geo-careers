@@ -259,6 +259,11 @@
     .map-credit a { color: var(--muted); }
 
     /* ── Footer ─────────────────────────────────────────────────────────────── */
+    .browse { margin-top: 56px; display: flex; flex-direction: column; gap: 14px; }
+    .browse-h { margin: 10px 0 0; font-family: var(--sans); font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .browse-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .browse-links a { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: 13px; }
+    .browse-links a:hover { border-color: var(--field); }
     .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 40px; padding-bottom: 40px; font-size: 12px; color: var(--muted); }
     .site-footer a { color: var(--muted); text-decoration: none; }
     .site-footer a:hover { color: var(--text); }
@@ -401,6 +406,12 @@
         <p><span class="fb-dot" aria-hidden="true"></span><span data-i18n="fb_text">GeoCareers just launched. Tell us what worked and what’s missing. It takes 2 minutes.</span></p>
         <a class="btn btn-ghost fb-btn" href="https://docs.google.com/forms/d/e/1FAIpQLScQqgBiL9dsYR1wd1e3cI4jZoqLTO1dZvytucIfulvQEOIaEw/viewform" target="_blank" rel="noopener"><span data-i18n="fb_btn">Give feedback</span> <span aria-hidden="true">↗</span></a>
       </aside>
+      <section class="browse" aria-label="Browse">
+        <h2 class="browse-h" data-i18n="browse_fields">Browse by field</h2>
+        <div class="browse-links"><!-- BROWSE-FIELDS:START (written by scripts/build_cities.mjs) --><!-- BROWSE-FIELDS:END --></div>
+        <h2 class="browse-h" data-i18n="browse_tools">Browse by tool</h2>
+        <div class="browse-links"><!-- BROWSE-TOOLS:START (written by scripts/build_cities.mjs) --><!-- BROWSE-TOOLS:END --></div>
+      </section>
     </div>
   </section>
 
@@ -593,7 +604,7 @@ const T = {
     sg_err_rate: 'Thanks — you’ve sent a lot today. Please try again tomorrow.', sg_err_generic: 'Sending didn’t work. Please try again in a moment.',
     fb_aria: 'Feedback', fb_text: 'GeoCareers just launched. Tell us what worked and what’s missing. It takes 2 minutes.', fb_btn: 'Give feedback', fb_footer: 'Feedback',
     hero_eyebrow: 'An index of GIS employers',
-    hero_title: 'Where maps get <em>made</em>', hero_intro: (n, m) => `Find GIS jobs at ${n} employers in ${m} cities across Europe – from GIS and remote sensing to surveying, cartography and urban planning. Free and independent: see who hires near you, which tools they use, and apply on their own careers page.`,
+    hero_title: 'Where maps get <em>made</em>', browse_fields: 'Browse by field', browse_tools: 'Browse by tool', hero_intro: (n, m) => `Find GIS jobs at ${n} employers in ${m} cities across Europe – from GIS and remote sensing to surveying, cartography and urban planning. Free and independent: see who hires near you, which tools they use, and apply on their own careers page.`,
     search_label: 'Search a tool, city or employer', search_ph: 'Search a tool, city or employer', explore: 'Explore',
     all_filters: 'All filters →', skip: 'Skip to content', map_label: 'Map of GIS employers', panel_label: 'Employers', rating_sr: 'Employer rating', show_all_cities: 'Show all cities', prev: '← Previous', next: 'Next →', employers_n: n => `${n} ${n === 1 ? 'employer' : 'employers'}`,
     dir_eyebrow: 'Directory', dir_title: 'Employers',
@@ -628,7 +639,7 @@ const T = {
     sg_err_rate: 'Danke – du hast heute schon viele geschickt. Bitte morgen erneut versuchen.', sg_err_generic: 'Das Senden hat nicht geklappt. Bitte gleich noch einmal versuchen.',
     fb_aria: 'Feedback', fb_text: 'GeoCareers ist gerade gestartet. Sag uns, was gut war und was fehlt. Dauert 2 Minuten.', fb_btn: 'Feedback geben', fb_footer: 'Feedback',
     hero_eyebrow: 'Ein Verzeichnis der GIS-Arbeitgeber',
-    hero_title: 'Wo Karten <em>entstehen</em>', hero_intro: (n, m) => `Finde GIS-Jobs bei ${n} Arbeitgebern in ${m} Städten in ganz Europa – von GIS und Fernerkundung bis Vermessung, Kartografie und Stadtplanung. Kostenlos und unabhängig: Sieh, wer in deiner Nähe einstellt, mit welchen Tools gearbeitet wird, und bewirb dich direkt auf der Karriereseite.`,
+    hero_title: 'Wo Karten <em>entstehen</em>', browse_fields: 'Nach Fachgebiet', browse_tools: 'Nach Tool', hero_intro: (n, m) => `Finde GIS-Jobs bei ${n} Arbeitgebern in ${m} Städten in ganz Europa – von GIS und Fernerkundung bis Vermessung, Kartografie und Stadtplanung. Kostenlos und unabhängig: Sieh, wer in deiner Nähe einstellt, mit welchen Tools gearbeitet wird, und bewirb dich direkt auf der Karriereseite.`,
     search_label: 'Tool, Stadt oder Arbeitgeber suchen', search_ph: 'Tool, Stadt oder Arbeitgeber suchen', explore: 'Entdecken',
     all_filters: 'Alle Filter →', skip: 'Zum Inhalt springen', map_label: 'Karte der GIS-Arbeitgeber', panel_label: 'Arbeitgeber', rating_sr: 'Arbeitgeber-Bewertung', show_all_cities: 'Alle Städte zeigen', prev: '← Zurück', next: 'Weiter →', employers_n: n => `${n} Arbeitgeber`,
     dir_eyebrow: 'Verzeichnis', dir_title: 'Arbeitgeber',
@@ -677,7 +688,7 @@ Object.assign(T, {
     sg_err_url: 'Ce lien ne ressemble pas à une adresse web.', sg_err_rate: 'Merci, vous en avez déjà envoyé beaucoup aujourd’hui. Réessayez demain.',
     sg_err_generic: 'L’envoi n’a pas fonctionné. Réessayez dans un instant.',
     fb_aria: 'Avis', fb_text: 'GeoCareers vient d’être lancé. Dites-nous ce qui fonctionne et ce qui manque. Cela prend 2 minutes.', fb_btn: 'Donner mon avis', fb_footer: 'Avis',
-    hero_eyebrow: 'Un répertoire des employeurs SIG', hero_title: 'Là où naissent les <em>cartes</em>', hero_intro: (n, m) => `Trouvez des emplois SIG chez ${n} employeurs dans ${m} villes d’Europe – des SIG et de la télédétection à la topographie, la cartographie et l’urbanisme. Gratuit et indépendant : voyez qui recrute près de chez vous, quels outils sont utilisés, et postulez directement sur leur page carrières.`,
+    hero_eyebrow: 'Un répertoire des employeurs SIG', hero_title: 'Là où naissent les <em>cartes</em>', browse_fields: 'Par domaine', browse_tools: 'Par outil', hero_intro: (n, m) => `Trouvez des emplois SIG chez ${n} employeurs dans ${m} villes d’Europe – des SIG et de la télédétection à la topographie, la cartographie et l’urbanisme. Gratuit et indépendant : voyez qui recrute près de chez vous, quels outils sont utilisés, et postulez directement sur leur page carrières.`,
     search_label: 'Chercher un outil, une ville ou un employeur', search_ph: 'Outil, ville ou employeur', explore: 'Explorer',
     all_filters: 'Tous les filtres →', skip: 'Aller au contenu', map_label: 'Carte des employeurs SIG', panel_label: 'Employeurs', rating_sr: 'Note de l’employeur',
     show_all_cities: 'Toutes les villes', prev: '← Précédent', next: 'Suivant →', employers_n: n => `${n} ${n === 1 ? 'employeur' : 'employeurs'}`,
@@ -707,7 +718,7 @@ Object.assign(T, {
     sg_err_url: 'Ese enlace no parece una dirección web.', sg_err_rate: 'Gracias, hoy ya has enviado muchas. Vuelve a intentarlo mañana.',
     sg_err_generic: 'No se ha podido enviar. Inténtalo de nuevo en un momento.',
     fb_aria: 'Opinión', fb_text: 'GeoCareers acaba de lanzarse. Cuéntanos qué funciona y qué falta. Son 2 minutos.', fb_btn: 'Dar mi opinión', fb_footer: 'Opinión',
-    hero_eyebrow: 'Un directorio de empresas SIG', hero_title: 'Donde nacen los <em>mapas</em>', hero_intro: (n, m) => `Encuentra empleos SIG en ${n} empresas de ${m} ciudades de Europa: de SIG y teledetección a topografía, cartografía y urbanismo. Gratuito e independiente: descubre quién contrata cerca de ti, qué herramientas usan y postúlate en su propia página de empleo.`,
+    hero_eyebrow: 'Un directorio de empresas SIG', hero_title: 'Donde nacen los <em>mapas</em>', browse_fields: 'Por sector', browse_tools: 'Por herramienta', hero_intro: (n, m) => `Encuentra empleos SIG en ${n} empresas de ${m} ciudades de Europa: de SIG y teledetección a topografía, cartografía y urbanismo. Gratuito e independiente: descubre quién contrata cerca de ti, qué herramientas usan y postúlate en su propia página de empleo.`,
     search_label: 'Buscar una herramienta, ciudad o empresa', search_ph: 'Herramienta, ciudad o empresa', explore: 'Explorar',
     all_filters: 'Todos los filtros →', skip: 'Saltar al contenido', map_label: 'Mapa de empresas SIG', panel_label: 'Empresas', rating_sr: 'Valoración de la empresa',
     show_all_cities: 'Todas las ciudades', prev: '← Anterior', next: 'Siguiente →', employers_n: n => `${n} ${n === 1 ? 'empresa' : 'empresas'}`,
@@ -737,7 +748,7 @@ Object.assign(T, {
     sg_err_url: 'Aquest enllaç no sembla una adreça web.', sg_err_rate: 'Gràcies, avui ja n’has enviat molts. Torna-ho a provar demà.',
     sg_err_generic: 'No s’ha pogut enviar. Torna-ho a provar d’aquí a un moment.',
     fb_aria: 'Opinió', fb_text: 'GeoCareers s’acaba de llançar. Explica’ns què funciona i què hi falta. Són 2 minuts.', fb_btn: 'Dona la teva opinió', fb_footer: 'Opinió',
-    hero_eyebrow: 'Un directori d’empreses SIG', hero_title: 'On neixen els <em>mapes</em>', hero_intro: (n, m) => `Troba feines SIG a ${n} empreses de ${m} ciutats d’Europa: dels SIG i la teledetecció a la topografia, la cartografia i l’urbanisme. Gratuït i independent: descobreix qui contracta a prop teu, quines eines fan servir i presenta’t a la seva pròpia pàgina d’ofertes.`,
+    hero_eyebrow: 'Un directori d’empreses SIG', hero_title: 'On neixen els <em>mapes</em>', browse_fields: 'Per sector', browse_tools: 'Per eina', hero_intro: (n, m) => `Troba feines SIG a ${n} empreses de ${m} ciutats d’Europa: dels SIG i la teledetecció a la topografia, la cartografia i l’urbanisme. Gratuït i independent: descobreix qui contracta a prop teu, quines eines fan servir i presenta’t a la seva pròpia pàgina d’ofertes.`,
     search_label: 'Cerca una eina, ciutat o empresa', search_ph: 'Eina, ciutat o empresa', explore: 'Explora',
     all_filters: 'Tots els filtres →', skip: 'Salta al contingut', map_label: 'Mapa d’empreses SIG', panel_label: 'Empreses', rating_sr: 'Valoració de l’empresa',
     show_all_cities: 'Totes les ciutats', prev: '← Anterior', next: 'Següent →', employers_n: n => `${n} ${n === 1 ? 'empresa' : 'empreses'}`,
@@ -767,7 +778,7 @@ Object.assign(T, {
     sg_err_url: 'Esse link não parece um endereço web.', sg_err_rate: 'Obrigado, hoje já enviou muitas. Tente novamente amanhã.',
     sg_err_generic: 'Não foi possível enviar. Tente novamente daqui a pouco.',
     fb_aria: 'Opinião', fb_text: 'O GeoCareers acabou de ser lançado. Diga-nos o que funciona e o que falta. Demora 2 minutos.', fb_btn: 'Dar opinião', fb_footer: 'Opinião',
-    hero_eyebrow: 'Um diretório de empresas de SIG', hero_title: 'Onde nascem os <em>mapas</em>', hero_intro: (n, m) => `Encontre empregos em SIG em ${n} empresas de ${m} cidades da Europa – de SIG e deteção remota a topografia, cartografia e urbanismo. Gratuito e independente: veja quem contrata perto de si, que ferramentas usam e candidate-se na página de carreiras de cada empresa.`,
+    hero_eyebrow: 'Um diretório de empresas de SIG', hero_title: 'Onde nascem os <em>mapas</em>', browse_fields: 'Por área', browse_tools: 'Por ferramenta', hero_intro: (n, m) => `Encontre empregos em SIG em ${n} empresas de ${m} cidades da Europa – de SIG e deteção remota a topografia, cartografia e urbanismo. Gratuito e independente: veja quem contrata perto de si, que ferramentas usam e candidate-se na página de carreiras de cada empresa.`,
     search_label: 'Pesquisar uma ferramenta, cidade ou empresa', search_ph: 'Ferramenta, cidade ou empresa', explore: 'Explorar',
     all_filters: 'Todos os filtros →', skip: 'Ir para o conteúdo', map_label: 'Mapa de empresas de SIG', panel_label: 'Empresas', rating_sr: 'Avaliação da empresa',
     show_all_cities: 'Todas as cidades', prev: '← Anterior', next: 'Seguinte →', employers_n: n => `${n} ${n === 1 ? 'empresa' : 'empresas'}`,
@@ -797,7 +808,7 @@ Object.assign(T, {
     sg_err_url: 'Die link lijkt geen webadres.', sg_err_rate: 'Bedankt, je hebt er vandaag al veel gestuurd. Probeer het morgen opnieuw.',
     sg_err_generic: 'Versturen is niet gelukt. Probeer het zo opnieuw.',
     fb_aria: 'Feedback', fb_text: 'GeoCareers is net gelanceerd. Vertel ons wat werkt en wat ontbreekt. Het duurt 2 minuten.', fb_btn: 'Feedback geven', fb_footer: 'Feedback',
-    hero_eyebrow: 'Een overzicht van GIS-werkgevers', hero_title: 'Waar kaarten <em>ontstaan</em>', hero_intro: (n, m) => `Vind GIS-banen bij ${n} werkgevers in ${m} steden in heel Europa – van GIS en remote sensing tot landmeten, cartografie en stedenbouw. Gratis en onafhankelijk: zie wie er bij jou in de buurt werft, welke tools ze gebruiken, en solliciteer via hun eigen vacaturepagina.`,
+    hero_eyebrow: 'Een overzicht van GIS-werkgevers', hero_title: 'Waar kaarten <em>ontstaan</em>', browse_fields: 'Per vakgebied', browse_tools: 'Per tool', hero_intro: (n, m) => `Vind GIS-banen bij ${n} werkgevers in ${m} steden in heel Europa – van GIS en remote sensing tot landmeten, cartografie en stedenbouw. Gratis en onafhankelijk: zie wie er bij jou in de buurt werft, welke tools ze gebruiken, en solliciteer via hun eigen vacaturepagina.`,
     search_label: 'Zoek een tool, stad of werkgever', search_ph: 'Tool, stad of werkgever', explore: 'Verkennen',
     all_filters: 'Alle filters →', skip: 'Naar de inhoud', map_label: 'Kaart van GIS-werkgevers', panel_label: 'Werkgevers', rating_sr: 'Beoordeling van de werkgever',
     show_all_cities: 'Alle steden', prev: '← Vorige', next: 'Volgende →', employers_n: n => `${n} ${n === 1 ? 'werkgever' : 'werkgevers'}`,
@@ -827,7 +838,7 @@ Object.assign(T, {
     sg_err_url: 'Ovaj link ne liči na veb-adresu.', sg_err_rate: 'Hvala, danas si već poslao/la mnogo predloga. Pokušaj ponovo sutra.',
     sg_err_generic: 'Slanje nije uspelo. Pokušaj ponovo za trenutak.',
     fb_aria: 'Utisci', fb_text: 'GeoCareers je upravo pokrenut. Reci nam šta radi dobro, a šta nedostaje. Traje 2 minuta.', fb_btn: 'Podeli utiske', fb_footer: 'Utisci',
-    hero_eyebrow: 'Imenik GIS poslodavaca', hero_title: 'Gde nastaju <em>mape</em>', hero_intro: (n, m) => `Pronađi GIS poslove kod ${n} poslodavaca u ${m} gradova širom Evrope – od GIS-a i daljinske detekcije do geodezije, kartografije i urbanizma. Besplatno i nezavisno: vidi ko zapošljava u tvojoj blizini, koje alate koriste, i prijavi se na njihovoj stranici za karijeru.`,
+    hero_eyebrow: 'Imenik GIS poslodavaca', hero_title: 'Gde nastaju <em>mape</em>', browse_fields: 'Po oblasti', browse_tools: 'Po alatu', hero_intro: (n, m) => `Pronađi GIS poslove kod ${n} poslodavaca u ${m} gradova širom Evrope – od GIS-a i daljinske detekcije do geodezije, kartografije i urbanizma. Besplatno i nezavisno: vidi ko zapošljava u tvojoj blizini, koje alate koriste, i prijavi se na njihovoj stranici za karijeru.`,
     search_label: 'Pretraži alat, grad ili poslodavca', search_ph: 'Alat, grad ili poslodavac', explore: 'Istraži',
     all_filters: 'Svi filteri →', skip: 'Pređi na sadržaj', map_label: 'Mapa GIS poslodavaca', panel_label: 'Poslodavci', rating_sr: 'Ocena poslodavca',
     show_all_cities: 'Svi gradovi', prev: '← Prethodna', next: 'Sledeća →', employers_n: n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'poslodavac' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'poslodavca' : 'poslodavaca'}`,
@@ -857,7 +868,7 @@ Object.assign(T, {
     sg_err_url: 'ეს ბმული ვებ-მისამართს არ ჰგავს.', sg_err_rate: 'გმადლობთ, დღეს უკვე ბევრი გამოგზავნეთ. სცადეთ ხვალ.',
     sg_err_generic: 'გაგზავნა ვერ მოხერხდა. სცადეთ ცოტა ხანში.',
     fb_aria: 'შეფასება', fb_text: 'GeoCareers ახლახან გაეშვა. გვითხარით, რა მუშაობს და რა აკლია. 2 წუთი სჭირდება.', fb_btn: 'შეფასების მიცემა', fb_footer: 'შეფასება',
-    hero_eyebrow: 'GIS დამსაქმებლების კატალოგი', hero_title: 'სადაც რუკები <em>იქმნება</em>', hero_intro: (n, m) => `იპოვე GIS ვაკანსიები ${n} დამსაქმებელთან ევროპის ${m} ქალაქში – GIS-იდან და დისტანციური ზონდირებიდან გეოდეზიამდე, კარტოგრაფიამდე და ურბანულ დაგეგმვამდე. უფასო და დამოუკიდებელი: ნახე, ვინ ასაქმებს შენთან ახლოს, რა ინსტრუმენტებს იყენებენ, და გაგზავნე განაცხადი მათ კარიერის გვერდზე.`,
+    hero_eyebrow: 'GIS დამსაქმებლების კატალოგი', hero_title: 'სადაც რუკები <em>იქმნება</em>', browse_fields: 'სფეროების მიხედვით', browse_tools: 'ინსტრუმენტების მიხედვით', hero_intro: (n, m) => `იპოვე GIS ვაკანსიები ${n} დამსაქმებელთან ევროპის ${m} ქალაქში – GIS-იდან და დისტანციური ზონდირებიდან გეოდეზიამდე, კარტოგრაფიამდე და ურბანულ დაგეგმვამდე. უფასო და დამოუკიდებელი: ნახე, ვინ ასაქმებს შენთან ახლოს, რა ინსტრუმენტებს იყენებენ, და გაგზავნე განაცხადი მათ კარიერის გვერდზე.`,
     search_label: 'მოძებნეთ ხელსაწყო, ქალაქი ან დამსაქმებელი', search_ph: 'ხელსაწყო, ქალაქი ან დამსაქმებელი', explore: 'ძიება',
     all_filters: 'ყველა ფილტრი →', skip: 'შინაარსზე გადასვლა', map_label: 'GIS დამსაქმებლების რუკა', panel_label: 'დამსაქმებლები', rating_sr: 'დამსაქმებლის შეფასება',
     show_all_cities: 'ყველა ქალაქი', prev: '← წინა', next: 'შემდეგი →', employers_n: n => `${n} დამსაქმებელი`,
@@ -1384,6 +1395,12 @@ function renderStatic() {
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   // the intro under the hero comes with the employer and city counts written in at build time
+  document.querySelectorAll('.browse-links a[data-de]').forEach(a => {
+    if (!a.dataset.en) { a.dataset.en = a.getAttribute('href'); a.dataset.enLabel = a.textContent; }
+    const de = LANG === 'de';
+    a.setAttribute('href', de ? a.dataset.de : a.dataset.en);
+    a.textContent = de && a.dataset.deLabel ? a.dataset.deLabel : a.dataset.enLabel;
+  });
   const intro = $('#hero-intro');
   if (intro && intro.dataset.n) intro.textContent = t('hero_intro')(intro.dataset.n, intro.dataset.m);
 }
@@ -1567,6 +1584,10 @@ const params = new URLSearchParams(location.search);
 if (T[params.get('lang')]) LANG = params.get('lang');
 const linkedCity = CITIES.find(c => [citySlug(c.de), citySlug(c.en)].includes(params.get('city')));
 if (linkedCity) { F.city = cityName(linkedCity); $('#city').value = F.city; syncQuery(); }
+// links from the field and tool pages: /?sector=Remote%20Sensing#map, /?tool=ArcGIS,ArcGIS%20Pro#map
+for (const [key, set] of [['sector', F.sectors], ['tool', F.techs]]) {
+  for (const v of (params.get(key) || '').split(',').map(x => x.trim()).filter(Boolean)) set.add(v);
+}
 if (location.search) history.replaceState(null, '', location.pathname + location.hash);
 route();
 renderAll();
@@ -1619,7 +1640,7 @@ async function loadData() {
   const place = () => {
     addEmployerLayers();
     renderAll();
-    fitTo(F.city ? COMPANIES.filter(matches) : COMPANIES);
+    fitTo(F.city || F.sectors.size || F.techs.size ? COMPANIES.filter(matches) : COMPANIES);
   };
   if (map.loaded()) place(); else map.on('load', place);
 }

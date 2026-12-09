@@ -9,7 +9,7 @@
 // and links stay on the map. If the data can't be loaded the build fails, so Cloudflare keeps
 // the last good version online.
 //
-// Also writes public/404.html (the page for unknown paths).
+// Also writes the field and tool pages (/en/remote-sensing-jobs, /de/qgis-jobs …) and public/404.html.
 //
 // Usage: node scripts/build_cities.mjs [--data local.json] [--out public]
 
@@ -73,6 +73,17 @@ async function loadRows() {
   if (!res.ok) throw new Error(`data-schield answered HTTP ${res.status}`);
   const rows = await res.json();
   if (!Array.isArray(rows) || rows.length < 50) throw new Error(`unexpected employer data (${Array.isArray(rows) ? rows.length : typeof rows} rows)`);
+  return rows;
+}
+
+// employer data for the field and tool pages (careers pages, short descriptions): data-schield /seo
+async function loadSeo() {
+  const local = arg('--seo');
+  if (local) return JSON.parse(fs.readFileSync(local, 'utf8'));
+  const res = await fetch(DATA_URL + '/seo', { headers: { Origin: SITE } });
+  if (!res.ok) throw new Error(`data-schield /seo answered HTTP ${res.status}`);
+  const rows = await res.json();
+  if (!Array.isArray(rows) || rows.length < 50) throw new Error(`unexpected /seo data (${Array.isArray(rows) ? rows.length : typeof rows} rows)`);
   return rows;
 }
 
@@ -390,6 +401,7 @@ ${langs.map(l => `<link rel="alternate" hreflang="${TXT[l].htmlLang}" href="${pa
       ${s.n > s.teaser.length ? `<li><a class="more" href="${mapUrl}">${esc(L.more(s.n - s.teaser.length))} →</a></li>` : ''}
     </ul>
   </section>
+  ${cityTopicsHTML(c, lang)}
   ${others.length ? `<section aria-labelledby="cities-h">
     <h2 id="cities-h">${esc(L.others)}</h2>
     <div class="cities">${others.map(x => { const l = linkLang(x); return `<a href="${pageUrl(x, l).replace(SITE, '')}">${esc(nameIn(x, l))}</a>`; }).join('')}</div>
@@ -452,6 +464,10 @@ function notFoundPage(ready) {
       <a class="ghost-btn" href="/#cities">All cities</a>
     </div>
   </section>
+  ${TOPICS.some(t => t.kind === 'sector') ? `<section aria-labelledby="fields-h">
+    <h2 id="fields-h">Fields</h2>
+    <div class="cities">${TOPICS.filter(t => t.kind === 'sector').map(t => `<a href="${topicUrl(t, 'en').replace(SITE, '')}">${esc(t.en)}</a>`).join('')}</div>
+  </section>` : ''}
   ${cities.length ? `<section aria-labelledby="cities-h">
     <h2 id="cities-h">City pages</h2>
     <div class="cities">${cities.map(c => `<a href="${pageUrl(c, 'en').replace(SITE, '')}">${esc(c.en)}</a>`).join('')}</div>
@@ -464,6 +480,274 @@ function notFoundPage(ready) {
 </body>
 </html>
 `;
+}
+
+// ── Field and tool pages ─────────────────────────────────────────────────────────────
+// One page per field (sector) and per GIS tool, in English and German, e.g. /en/remote-sensing-jobs and
+// /de/fernerkundung-jobs. A page is only built when at least TOPIC_MIN employers match. The employer data
+// (with careers pages and the first sentence of each description) comes from data-schield's /seo endpoint.
+const TOPIC_MIN = 5;
+const sec = (key, en, h1, phrase, de, slugEn, slugDe) => ({ kind: 'sector', key, en, h1, phrase, de, slugEn, slugDe });
+const SECTOR_TOPICS = [
+  sec('GIS', 'GIS', 'GIS', 'GIS', 'GIS', 'gis', 'gis'),
+  sec('Surveying & Geodesy', 'Surveying & Geodesy', 'Surveying and geodesy', 'surveying and geodesy', 'Vermessung & Geodäsie', 'surveying', 'vermessung'),
+  sec('Remote Sensing', 'Remote Sensing', 'Remote sensing', 'remote sensing', 'Fernerkundung', 'remote-sensing', 'fernerkundung'),
+  sec('Geoinformatics', 'Geoinformatics', 'Geoinformatics', 'geoinformatics', 'Geoinformatik', 'geoinformatics', 'geoinformatik'),
+  sec('Environment & Conservation', 'Environment & Conservation', 'Environmental and conservation', 'environment and conservation', 'Umwelt & Naturschutz', 'environmental', 'umwelt-naturschutz'),
+  sec('Urban & Spatial Planning', 'Urban & Regional Planning', 'Urban and regional planning', 'urban and regional planning', 'Stadtplanung & Raumplanung', 'urban-planning', 'stadtplanung'),
+  sec('Transport Planning', 'Transport Planning', 'Transport planning', 'transport planning', 'Verkehrsplanung', 'transport-planning', 'verkehrsplanung'),
+  sec('Renewable Energy', 'Renewable Energy', 'Renewable energy', 'renewable energy', 'Erneuerbare Energien', 'renewable-energy', 'erneuerbare-energien'),
+  sec('Hydrology', 'Hydrology', 'Hydrology', 'hydrology', 'Hydrologie', 'hydrology', 'hydrologie'),
+  sec('Climate', 'Climate', 'Climate', 'climate', 'Klima', 'climate', 'klima'),
+  sec('Geology', 'Geology', 'Geology', 'geology', 'Geologie', 'geology', 'geologie'),
+  sec('Development & Social', 'Development & Social', 'Development and social', 'development and social work', 'Entwicklung & Soziales', 'development', 'entwicklung-soziales'),
+];
+const tool = (key, slugEn, o = {}) => ({ kind: 'tool', key, tools: [key], en: key, h1: key, de: key, slugEn, slugDe: slugEn, ...o });
+const TOOL_TOPICS = [
+  tool('QGIS', 'qgis'),
+  tool('ArcGIS', 'arcgis', { tools: ['ArcGIS', 'ArcGIS Pro', 'ArcGIS Enterprise', 'ArcGIS Online', 'ArcPy', 'ArcMap', 'ArcGIS Utility Network'] }),
+  tool('ArcGIS Pro', 'arcgis-pro'), tool('ArcGIS Enterprise', 'arcgis-enterprise'), tool('ArcGIS Online', 'arcgis-online'), tool('ArcPy', 'arcpy'),
+  tool('FME', 'fme', { tools: ['FME', 'FME Flow', 'FME Form'] }),
+  tool('PostGIS', 'postgis'), tool('GeoServer', 'geoserver'), tool('GDAL', 'gdal'), tool('OpenLayers', 'openlayers'), tool('Leaflet', 'leaflet'),
+  tool('MapServer', 'mapserver'), tool('Mapbox', 'mapbox'), tool('QField', 'qfield'), tool('OpenStreetMap', 'openstreetmap'),
+  tool('Smallworld GIS', 'smallworld'), tool('VertiGIS Studio', 'vertigis'), tool('WebGIS', 'webgis'), tool('Google Earth Engine', 'google-earth-engine'),
+  tool('G!nius', 'ginius'), tool('GEOgraf', 'geograf'), tool('ALKIS', 'alkis'),
+  tool('Python', 'python-gis', { en: 'Python GIS', h1: 'Python GIS', de: 'Python GIS' }),
+  tool('R', 'r-gis', { en: 'R GIS', h1: 'R GIS', de: 'R GIS' }),
+  tool('SQL', 'sql-gis', { en: 'SQL GIS', h1: 'SQL GIS', de: 'SQL GIS' }),
+  tool('PostgreSQL', 'postgresql-gis', { en: 'PostgreSQL GIS', h1: 'PostgreSQL GIS', de: 'PostgreSQL GIS' }),
+  tool('JavaScript', 'javascript-gis', { en: 'JavaScript GIS', h1: 'JavaScript GIS', de: 'JavaScript GIS' }),
+  tool('AI/ML', 'gis-ai', { en: 'GIS AI & Machine Learning', h1: 'GIS AI and machine learning', de: 'GIS KI & Machine Learning', slugDe: 'gis-ki', phrase: 'AI and machine learning', phraseDe: 'KI und Machine Learning' }),
+  tool('GNSS', 'gnss'),
+  tool('Laser scanning', 'laser-scanning', { en: 'Laser Scanning', h1: 'Laser scanning', de: 'Laserscanning', slugDe: 'laserscanning' }),
+  tool('LiDAR', 'lidar'),
+  tool('Photogrammetry', 'photogrammetry', { de: 'Photogrammetrie', slugDe: 'photogrammetrie' }),
+  tool('Drones/UAV', 'drone', { en: 'Drone & UAV', h1: 'Drone and UAV', de: 'Drohnen', slugDe: 'drohnen', phrase: 'drones (UAV)' }),
+  tool('Total station', 'total-station', { en: 'Total Station', h1: 'Total station', de: 'Tachymeter', slugDe: 'tachymeter' }),
+  tool('Mobile mapping', 'mobile-mapping', { en: 'Mobile Mapping', h1: 'Mobile mapping', de: 'Mobile Mapping' }),
+  tool('SAR', 'sar'), tool('Trimble', 'trimble'), tool('Leica', 'leica'),
+  tool('AutoCAD', 'autocad'), tool('Civil 3D', 'civil-3d'), tool('MicroStation', 'microstation'), tool('Revit', 'revit'),
+];
+const toolsOf = r => String(r.g_stack || '').split(',').map(x => x.trim()).filter(Boolean);
+for (const t of SECTOR_TOPICS) t.match = r => sectorParts(r.sector).includes(t.key);
+for (const t of TOOL_TOPICS) t.match = r => toolsOf(r).some(x => t.tools.includes(x));
+const topicName = (t, lang) => lang === 'de' ? t.de : t.en;
+const topicSlug = (t, lang) => `${lang === 'de' ? t.slugDe : t.slugEn}-jobs`;
+const topicUrl = (t, lang) => `${SITE}/${lang}/${topicSlug(t, lang)}`;
+// the page a tool name in g_stack links to: its own page first, else the family page (ArcMap -> ArcGIS)
+const toolPage = name => TOPICS.find(t => t.kind === 'tool' && t.key === name) || TOPICS.find(t => t.kind === 'tool' && t.tools.includes(name));
+const sectorPage = key => TOPICS.find(t => t.kind === 'sector' && t.key === key);
+let TOPICS = [];   // topics with a page (filled in the build below)
+
+const LANG_NAMES = {
+  en: { DE: 'German', ENG: 'English', FR: 'French', IT: 'Italian', ES: 'Spanish', CA: 'Catalan', PT: 'Portuguese', NL: 'Dutch', SR: 'Serbian', KA: 'Georgian' },
+  de: { DE: 'Deutsch', ENG: 'Englisch', FR: 'Französisch', IT: 'Italienisch', ES: 'Spanisch', CA: 'Katalanisch', PT: 'Portugiesisch', NL: 'Niederländisch', SR: 'Serbisch', KA: 'Georgisch' },
+};
+const countTop = (items, n) => { const m = new Map(); items.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))).slice(0, n); };
+
+function topicStats(seo, t) {
+  const emp = new Map();
+  for (const r of seo) {
+    const c = cityOf(r.city);
+    if (!c || !r.c_name || !t.match(r)) continue;
+    const k = norm(baseName(r.c_name)) + '|' + c.en;
+    if (!emp.has(k)) emp.set(k, { ...r, name: baseName(r.c_name), cityObj: c });
+  }
+  const list = [...emp.values()];
+  const groups = new Map();
+  for (const e of list) groups.set(e.cityObj, (groups.get(e.cityObj) || []).concat(e));
+  const byCity = [...groups].map(([c, items]) => [c, items.sort((a, b) => a.name.localeCompare(b.name, 'de'))])
+    .sort((a, b) => b[1].length - a[1].length || a[0].en.localeCompare(b[0].en));
+  const own = new Set(t.kind === 'tool' ? t.tools : []);
+  return {
+    n: list.length, m: byCity.length, list, byCity,
+    // a field page doesn't list its own name as a tool ("Remote sensing" on the remote sensing page)
+    tools: countTop(list.flatMap(e => toolsOf(e).filter(x => !own.has(x) && x !== 'GIS' && norm(x) !== norm(t.key))), 40),
+    sectors: countTop(list.flatMap(e => sectorParts(e.sector).filter(x => x !== 'Other' && x !== t.key)), 12),
+    langs: countTop(list.flatMap(e => String(e.sprach || '').split('/').map(x => x.trim()).filter(Boolean)), 3).filter(([, k]) => k >= list.length * 0.15),
+  };
+}
+
+const TOPIC_TXT = {
+  en: {
+    eyebrow: t => t.kind === 'sector' ? 'Field' : 'Tool',
+    title: (t, s) => `${t.en} Jobs – ${s.n} employers in ${s.m} cities | GeoCareers`,
+    h1: t => `<em>${esc(t.h1)}</em> jobs`,
+    intro: (t, s, top, tools, langs, sectors) => (t.kind === 'sector'
+      ? `${s.n} employers in ${s.m} cities work in ${t.phrase}, most of them in ${top}. The tools they name most often are ${tools}`
+      : `${s.n} employers in ${s.m} cities name ${t.phrase || t.key} among their tools, most of them in ${top}. They work mainly in ${sectors}, and often also use ${tools}`) +
+      (langs ? `; their job ads are mostly in ${langs}.` : '.') +
+      ` Below you find these employers${t.kind === 'sector' ? ` in ${t.phrase}` : ''} and their careers pages, grouped by city – not all of them are hiring right now.`,
+    desc: (t, s, top, tools) => `${s.n} ${t.en} employers in ${s.m} cities, e.g. in ${top}. Common tools: ${tools}. With links to their careers pages on GeoCareers.`,
+    cta: s => `See all ${s.n} on the map`,
+    byCity: 'Employers by city', cityPage: 'City page', careers: 'Careers page', website: 'Website',
+    cities: 'Cities', relTools: 'Related tools', relFields: 'Related fields', and: 'and',
+  },
+  de: {
+    eyebrow: t => t.kind === 'sector' ? 'Fachgebiet' : 'Tool',
+    title: (t, s) => `${t.de} Jobs – ${s.n} Arbeitgeber in ${s.m} Städten | GeoCareers`,
+    h1: t => `<em>${esc(t.de)}</em> Jobs`,
+    intro: (t, s, top, tools, langs, sectors) => (t.kind === 'sector'
+      ? `${s.n} Arbeitgeber in ${s.m} Städten arbeiten im Bereich ${t.de}, die meisten in ${top}. Am häufigsten nennen sie ${tools}`
+      : `${s.n} Arbeitgeber in ${s.m} Städten nennen ${t.phraseDe || t.de} unter ihren Tools, die meisten in ${top}. Sie arbeiten vor allem in den Bereichen ${sectors} und nutzen oft auch ${tools}`) +
+      (langs ? `; ihre Stellenanzeigen sind meist auf ${langs}.` : '.') +
+      ` Unten findest du diese Arbeitgeber${t.kind === 'sector' ? ` im Bereich ${t.de}` : ''} mit ihren Karriereseiten, nach Stadt sortiert – nicht alle stellen gerade ein.`,
+    desc: (t, s, top, tools) => `${s.n} Arbeitgeber für ${t.de} in ${s.m} Städten, z. B. in ${top}. Häufige Tools: ${tools}. Mit Links zu ihren Karriereseiten auf GeoCareers.`,
+    cta: s => `Alle ${s.n} auf der Karte ansehen`,
+    byCity: 'Arbeitgeber nach Stadt', cityPage: 'Stadtseite', careers: 'Karriereseite', website: 'Website',
+    cities: 'Städte', relTools: 'Verwandte Tools', relFields: 'Verwandte Fachgebiete', and: 'und',
+  },
+};
+const TOPIC_CSS = `
+.groups{display:flex;flex-direction:column;gap:20px}
+.box-head h3{margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit}
+.box-head a{color:var(--muted)}
+.emp li{flex-direction:column;align-items:stretch;gap:6px}
+.emp .e-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.emp .e-desc{margin:0;font-size:14px;line-height:1.55;color:var(--muted);max-width:760px}
+.emp .e-tools{display:flex;flex-wrap:wrap;gap:6px}
+.emp .e-tools span{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;font-size:11px}
+.emp .e-tools span.on{border-color:var(--accent);color:var(--accent-ink)}
+.emp .e-link{font-size:13px;white-space:nowrap}
+.related{display:flex;flex-direction:column;gap:28px}`;
+
+function topicPage(t, lang, s) {
+  const L = TXT[lang], X = TOPIC_TXT[lang];
+  const url = topicUrl(t, lang);
+  const cityLang = c => langsOf(c).includes(lang) ? lang : 'en';
+  // city names in the page language (Genf on German pages); the link goes to the city page in that language or English
+  const cityLabel = c => nameIn(c, lang);
+  const top = listJoin(s.byCity.slice(0, 3).map(([c, items]) => `${cityLabel(c)} (${items.length})`), X.and);
+  const toolNames = s.tools.slice(0, 4).map(([x]) => x);
+  const tools = listJoin(toolNames, X.and);
+  const sectors = listJoin(s.sectors.slice(0, 3).map(([x]) => lang === 'de' ? (SECTOR_DE[x] || x) : (SECTOR_TOPICS.find(p => p.key === x) || { phrase: x }).phrase), X.and);
+  const langs = listJoin(s.langs.map(([x]) => LANG_NAMES[lang][x] || x), X.and);
+  const title = X.title(t, s), desc = X.desc(t, s, listJoin(s.byCity.slice(0, 3).map(([c]) => cityLabel(c)), X.and), listJoin(toolNames.slice(0, 3), X.and));
+  const mapUrl = `/?${t.kind === 'sector' ? `sector=${encodeURIComponent(t.key)}` : `tool=${encodeURIComponent(t.tools.join(','))}`}&lang=${lang}#map`;
+  const relTools = s.tools.map(([x]) => toolPage(x)).filter((p, i, a) => p && p !== t && a.indexOf(p) === i).slice(0, 10);
+  const relFields = s.sectors.map(([x]) => sectorPage(x)).filter(p => p && p !== t).slice(0, 6);
+  const link = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: title.replace(/ \| GeoCareers$/, ''), url, numberOfItems: s.n,
+    itemListElement: s.byCity.flatMap(([, items]) => items).map((e, i) => ({ '@type': 'ListItem', position: i + 1,
+      item: { '@type': 'Organization', name: e.name, ...(e.c_url ? { url: e.c_url } : {}),
+        address: { '@type': 'PostalAddress', addressLocality: cityLabel(e.cityObj), addressCountry: e.cityObj.cc || 'DE' } } })),
+  };
+  const own = new Set(t.kind === 'tool' ? t.tools : []);
+  const empLi = e => {
+    const careers = e.kp_url || e.c_url;
+    const descText = (lang === 'de' && e.de) || e.eng || '';
+    const tags = toolsOf(e).filter(x => x !== 'GIS');
+    const shown = [...tags.filter(x => own.has(x)), ...tags.filter(x => !own.has(x))].slice(0, 5);
+    return `<li><div class="e-top"><span class="e-name">${esc(e.name)}</span>${careers ? `<a class="e-link" href="${esc(/^https?:/i.test(careers) ? careers : 'https://' + careers)}" rel="nofollow noopener" target="_blank">${esc(e.kp_url ? X.careers : X.website)} ↗</a>` : ''}</div>` +
+      (descText ? `<p class="e-desc">${esc(descText)}</p>` : '') +
+      (shown.length ? `<div class="e-tools">${shown.map(x => `<span${own.has(x) ? ' class="on"' : ''}>${esc(x)}</span>`).join('')}</div>` : '') + '</li>';
+  };
+  return `<!DOCTYPE html>
+<html lang="${L.htmlLang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="en" href="${topicUrl(t, 'en')}">
+<link rel="alternate" hreflang="de" href="${topicUrl(t, 'de')}">
+<link rel="alternate" hreflang="x-default" href="${topicUrl(t, 'en')}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GeoCareers">
+<meta property="og:locale" content="${L.ogLocale}">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${SITE}/og-image.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<style>${CSS}${TOPIC_CSS}</style>
+<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zb35ete8b6");</script>
+</head>
+<body>
+<header class="wrap">
+  <div class="head-l">
+    <a class="logo" href="/">GeoCareers</a>
+    <a class="support" href="${SUPPORT}" target="_blank" rel="noopener"><span aria-hidden="true">🐍</span>${esc(L.support)}</a>
+  </div>
+  <nav aria-label="${esc(L.navLabel)}">
+    ${L.nav.map(([x, h]) => `<a href="${h}">${esc(x)}</a>`).join('\n    ')}
+    <a class="ghost" href="${FEEDBACK}" target="_blank" rel="noopener">${esc(L.feedback)}</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">${['en', 'de'].map(l => l === lang
+    ? `<span aria-current="page" lang="${l}">${l.toUpperCase()}</span>`
+    : `<a href="${topicUrl(t, l).replace(SITE, '')}" hreflang="${l}" lang="${l}">${l.toUpperCase()}</a>`).join('')}</div>
+</header>
+<main class="wrap">
+  <section>
+    <p class="eyebrow">${esc(X.eyebrow(t))}</p>
+    <h1>${X.h1(t)}</h1>
+    <p class="intro">${esc(X.intro(t, s, top, tools, langs, sectors))}</p>
+    <a class="cta" href="${esc(mapUrl)}">${esc(X.cta(s))} →</a>
+  </section>
+  <section aria-labelledby="emp-h">
+    <h2 id="emp-h">${esc(X.byCity)}</h2>
+    <div class="groups">
+    ${s.byCity.map(([c, items]) => `<div class="box">
+      <div class="box-head"><h3>${esc(cityLabel(c))} · ${items.length}</h3><a href="${pageUrl(c, cityLang(c)).replace(SITE, '')}">${esc(X.cityPage)} →</a></div>
+      <ul class="list emp">
+        ${items.map(empLi).join('\n        ')}
+      </ul>
+    </div>`).join('\n    ')}
+    </div>
+  </section>
+  <div class="related">
+    <section aria-labelledby="rc-h"><h2 id="rc-h">${esc(X.cities)}</h2>
+      <div class="cities">${s.byCity.map(([c]) => link(pageUrl(c, cityLang(c)).replace(SITE, ''), cityLabel(c))).join('')}</div></section>
+    ${relTools.length ? `<section aria-labelledby="rt-h"><h2 id="rt-h">${esc(X.relTools)}</h2>
+      <div class="cities">${relTools.map(p => link(topicUrl(p, lang).replace(SITE, ''), topicName(p, lang))).join('')}</div></section>` : ''}
+    ${relFields.length ? `<section aria-labelledby="rf-h"><h2 id="rf-h">${esc(X.relFields)}</h2>
+      <div class="cities">${relFields.map(p => link(topicUrl(p, lang).replace(SITE, ''), topicName(p, lang))).join('')}</div></section>` : ''}
+  </div>
+</main>
+<footer class="wrap">
+  <span><a href="${FEEDBACK}" target="_blank" rel="noopener">${esc(L.feedback)}</a> · <a href="${SUPPORT}" target="_blank" rel="noopener">${esc(L.support)}</a></span>
+  <a class="mark" href="/">geocareers.app</a>
+</footer>
+</body>
+</html>
+`;
+}
+
+// "Fields in Berlin" / "Tools used in Berlin" on the city pages
+const CITY_TOPIC_TXT = {
+  en: [n => `Fields in ${n}`, n => `Tools used in ${n}`],
+  de: [n => `Fachgebiete in ${n}`, n => `Tools in ${n}`],
+  fr: [n => `Domaines à ${n}`, n => `Outils utilisés à ${n}`],
+  es: [n => `Sectores en ${n}`, n => `Herramientas en ${n}`],
+  pt: [n => `Áreas em ${n}`, n => `Ferramentas em ${n}`],
+  nl: [n => `Vakgebieden in ${n}`, n => `Tools in ${n}`],
+  sr: [n => `Oblasti u ${LOCATIVE.sr[n] || n}`, n => `Alati u ${LOCATIVE.sr[n] || n}`],
+  ka: [n => `სფეროები — ${n}`, n => `ინსტრუმენტები — ${n}`],
+};
+function cityTopicsHTML(c, lang) {
+  const tl = lang === 'de' ? 'de' : 'en';
+  const count = t => (t.stats.byCity.find(([x]) => x === c) || [null, []])[1].length;
+  const fields = TOPICS.filter(t => t.kind === 'sector' && count(t)).sort((a, b) => count(b) - count(a));
+  const tools = TOPICS.filter(t => t.kind === 'tool' && count(t)).sort((a, b) => count(b) - count(a)).slice(0, 14);
+  const label = t => t.kind === 'sector' ? (TXT[lang].sector ? TXT[lang].sector(t.key) : t.en) : topicName(t, tl);
+  const block = (id, head, list) => list.length ? `<section aria-labelledby="${id}">
+    <h2 id="${id}">${esc(head)}</h2>
+    <div class="cities">${list.map(t => `<a href="${topicUrl(t, tl).replace(SITE, '')}">${esc(label(t))}</a>`).join('')}</div>
+  </section>` : '';
+  const [fh, th] = CITY_TOPIC_TXT[lang] || CITY_TOPIC_TXT.en;
+  const name = nameIn(c, lang);
+  return block('fields-h', fh(name), fields) + '\n  ' + block('tools-h', th(name), tools);
 }
 
 // ── Homepage: static intro and city links ───────────────────────────────────────────
@@ -493,15 +777,34 @@ function writeHomepage(stats, ready) {
   let html = fs.readFileSync(file, 'utf8');
   html = replaceBetween(html, 'HERO-INTRO', intro);
   html = replaceBetween(html, 'CITY-GRID', '\n' + cards + '\n');
+  const chip = t => `<a href="${topicUrl(t, 'en').replace(SITE, '')}" data-de="${topicUrl(t, 'de').replace(SITE, '')}" data-de-label="${esc(t.de)}">${esc(t.en)}</a>`;
+  html = replaceBetween(html, 'BROWSE-FIELDS', TOPICS.filter(t => t.kind === 'sector').map(chip).join(''));
+  html = replaceBetween(html, 'BROWSE-TOOLS', TOPICS.filter(t => t.kind === 'tool').map(chip).join(''));
   fs.writeFileSync(file, html);
   console.log(`index.html: intro (${n} employers, ${m} cities) and ${ready.size} city links written`);
 }
 
 // ── Build ────────────────────────────────────────────────────────────────────────────
 const rows = await loadRows();
+const seo = await loadSeo();
 const stats = new Map(CITIES.map(c => [c, cityStats(rows, c)]));
 const ready = new Set(CITIES.filter(c => stats.get(c).n > 0));
 const sitemap = [`${SITE}/`];
+const topicUrls = [];   // field and tool pages: listed in the sitemap without lastmod
+// field and tool pages (most employers first); TOPICS is used by the city pages, homepage and 404 page
+TOPICS = [...SECTOR_TOPICS, ...TOOL_TOPICS].map(t => Object.assign(t, { stats: topicStats(seo, t) }))
+  .filter(t => t.stats.n >= TOPIC_MIN)
+  .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'sector' ? -1 : 1) || b.stats.n - a.stats.n);
+for (const t of [...SECTOR_TOPICS, ...TOOL_TOPICS].filter(x => !TOPICS.includes(x))) console.log(`${t.en.padEnd(26)} ${String(topicStats(seo, t).n).padStart(3)} employers  (fewer than ${TOPIC_MIN}: no page)`);
+for (const t of TOPICS) {
+  for (const lang of ['en', 'de']) {
+    const dir = path.join(OUT, lang, topicSlug(t, lang));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), topicPage(t, lang, t.stats));
+    topicUrls.push(topicUrl(t, lang));
+  }
+  console.log(`${t.en.padEnd(26)} ${String(t.stats.n).padStart(3)} employers ${String(t.stats.m).padStart(2)} cities  /en/${topicSlug(t, 'en')}  /de/${topicSlug(t, 'de')}`);
+}
 for (const c of ready) {
   const s = stats.get(c);
   for (const lang of langsOf(c)) {
@@ -521,6 +824,7 @@ console.log('404.html written');
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemap.map(u => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`).join('\n')}
+${topicUrls.map(u => `  <url>\n    <loc>${u}</loc>\n  </url>`).join('\n')}
 </urlset>
 `);
-console.log(`sitemap.xml: ${sitemap.length} URLs`);
+console.log(`sitemap.xml: ${sitemap.length + topicUrls.length} URLs (${topicUrls.length} field and tool pages)`);
