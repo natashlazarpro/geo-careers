@@ -466,6 +466,37 @@ function notFoundPage(ready) {
 `;
 }
 
+// ── Homepage: static intro and city links ───────────────────────────────────────────
+// Search engines read public/index.html before any JavaScript runs, so the employer / city counts in the
+// intro and the city cards (real links to the English city pages) are written into it here, between the
+// HERO-INTRO and CITY-GRID markers. The page's script re-renders both in the visitor's language.
+function replaceBetween(html, name, content) {
+  const re = new RegExp(`(<!-- ${name}:START[^>]*-->)[\\s\\S]*?(<!-- ${name}:END -->)`);
+  if (!re.test(html)) throw new Error(`marker ${name} not found in index.html`);
+  return html.replace(re, (m, a, b) => a + content + b);
+}
+function writeHomepage(stats, ready) {
+  const file = path.join(OUT, 'index.html');
+  if (!fs.existsSync(file)) { console.log('index.html not in output folder: homepage not updated'); return; }
+  const n = CITIES.reduce((sum, c) => sum + stats.get(c).n, 0), m = ready.size;
+  const intro = `<p class="lead" id="hero-intro" data-n="${n}" data-m="${m}">Find GIS jobs at ${n} employers in ${m} cities across Europe – ` +
+    'from GIS and remote sensing to surveying, cartography and urban planning. Free and independent: see who hires near you, ' +
+    'which tools they use, and apply on their own careers page.</p>';
+  const token = process.env.MAPBOX_TOKEN || '';
+  const cards = [...CITIES].sort((a, b) => a.en.localeCompare(b.en, 'en')).map((c, i) => {
+    const k = stats.get(c).n;
+    const img = token ? `<span class="city-map" aria-hidden="true"><img src="https://api.mapbox.com/styles/v1/mapbox/light-v11/static/${c.lon},${c.lat},${c.zoom},0/480x200@2x?logo=false&amp;attribution=false&amp;access_token=${esc(token)}" alt="" loading="lazy" width="480" height="200"></span>` : '';
+    const inner = `<span class="city-top"><span>${String(i + 1).padStart(2, '0')}</span><span>${k ? `${k} ${k === 1 ? 'employer' : 'employers'}` : 'Coming soon'}</span></span>${img}` +
+      `<span class="city-name">${esc(c.en)}</span>` + (c.localName && c.localName !== c.en ? `<span class="city-local" lang="${esc(c.local)}">${esc(c.localName)}</span>` : '');
+    return ready.has(c) ? `<a class="city-card" href="${pageUrl(c, 'en').replace(SITE, '')}">${inner}</a>` : `<div class="city-card off" aria-disabled="true">${inner}</div>`;
+  }).join('\n');
+  let html = fs.readFileSync(file, 'utf8');
+  html = replaceBetween(html, 'HERO-INTRO', intro);
+  html = replaceBetween(html, 'CITY-GRID', '\n' + cards + '\n');
+  fs.writeFileSync(file, html);
+  console.log(`index.html: intro (${n} employers, ${m} cities) and ${ready.size} city links written`);
+}
+
 // ── Build ────────────────────────────────────────────────────────────────────────────
 const rows = await loadRows();
 const stats = new Map(CITIES.map(c => [c, cityStats(rows, c)]));
@@ -484,6 +515,7 @@ for (const c of ready) {
 for (const c of CITIES) if (!ready.has(c)) console.log(`${c.de.padEnd(11)}   0 employers  (no page)`);
 
 fs.mkdirSync(OUT, { recursive: true });
+writeHomepage(stats, ready);
 fs.writeFileSync(path.join(OUT, '404.html'), notFoundPage(ready));
 console.log('404.html written');
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
