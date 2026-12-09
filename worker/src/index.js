@@ -5,6 +5,8 @@
 //   GET /                 the list the map, search and filters need (no descriptions, addresses or links)
 //   GET /employer/3,17    the full details of up to 5 employers, loaded when a profile is opened
 //   GET /go/3             redirects to employer 3's careers page (used by the Employers table)
+//   GET /seo              for the site build (field and tool pages): name, city, sector, tools, careers page
+//                         and the first sentence of each description
 // Details and redirects are rate limited per visitor (RATE_DETAIL), the list too (RATE_LIST).
 // The workbook and caches are stored in the same KV namespace but are never served.
 const ALLOWED_ORIGINS = [
@@ -23,6 +25,25 @@ const LIST_FIELDS = ["c_name", "c_url", "city", "sector", "g_role", "g_stack", "
 // rate_url: kununu, or Glassdoor outside German-speaking countries; desc_local: description in the local language (desc_lang)
 const DETAIL_FIELDS = ["c_name", "adress", "postal_code", "kp_url", "kununu_url", "rate_url", "li_url", "eng", "de", "desc_lang", "desc_local"];
 const MAX_IDS = 5;
+const SEO_FIELDS = ["c_name", "c_url", "city", "sector", "g_stack", "sprach", "kp_url"];
+
+// first sentence of a description, at most `max` characters. A sentence ends at . ! ? followed by a capital
+// letter (or the end), unless the word before is a short abbreviation like "Dipl.", "Ing.", "e.g." or "St.".
+const ABBR = /(^|[\s(])(\p{L}{1,3}|Dipl|Prof|Inkl|Bzgl|Corp|[\p{L}.-]*\.[\p{L}-]*\p{L})\.$/iu;
+function shortText(text, max = 200) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t) return undefined;
+  let out = t;
+  const re = /[.!?](?=\s+["'(]?\p{Lu}|\s*$)/gu;
+  for (let m; (m = re.exec(t));) {
+    const head = t.slice(0, m.index + 1);
+    if (head.length < 20 || (m[0] === "." && ABBR.test(head))) continue;
+    out = head;
+    break;
+  }
+  if (out.length > max) out = out.slice(0, max).replace(/\s+\S*$/, "") + " …";
+  return out;
+}
 
 // companies.json parsed once per Worker instance for a minute, instead of on every request
 let cache = { at: 0, rows: [] };
@@ -84,6 +105,15 @@ export default {
       const all = await rows(env);
       const out = ids.filter((i) => i < all.length).map((i) => ({ i, ...pick(all[i], DETAIL_FIELDS) }));
       return new Response(JSON.stringify(out), {
+        headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=300" },
+      });
+    }
+
+    if (url.pathname === "/seo") {
+      if (!(await allowed(env.RATE_LIST, request))) return tooMany(cors);
+      const list = (await rows(env)).map((row, i) => ({ i, ...pick(row, SEO_FIELDS),
+        ...(shortText(row.eng) ? { eng: shortText(row.eng) } : {}), ...(shortText(row.de) ? { de: shortText(row.de) } : {}) }));
+      return new Response(JSON.stringify(list), {
         headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=300" },
       });
     }
