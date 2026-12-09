@@ -407,7 +407,7 @@
     <div class="wrap">
       <div class="page-head">
         <p class="eyebrow" data-i18n="dir_eyebrow">Directory</p>
-        <h1 class="title" data-i18n="dir_title">Employers</h1>
+        <h2 class="title" data-i18n="dir_title">Employers</h2>
       </div>
 
       <div class="city-search">
@@ -448,7 +448,7 @@
     <div class="wrap">
       <div class="page-head cities-head">
         <p class="eyebrow" data-i18n="cities_eyebrow">39 cities</p>
-        <h1 class="title" data-i18n-html="cities_title">Pick a <em>city</em></h1>
+        <h2 class="title" data-i18n-html="cities_title">Pick a <em>city</em></h2>
       </div>
       <div class="city-grid" id="city-grid"></div>
       <p class="map-credit">© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
@@ -460,7 +460,7 @@
     <div class="wrap suggest">
       <div class="suggest-intro">
         <p class="eyebrow" data-i18n="sg_eyebrow">Contribute</p>
-        <h1 class="title" data-i18n-html="sg_title">Suggest an <em>employer</em></h1>
+        <h2 class="title" data-i18n-html="sg_title">Suggest an <em>employer</em></h2>
         <p class="sub" data-i18n="sg_sub">Know a company doing GIS or geodata work that isn't on the map yet? Send it in.</p>
         <div class="suggest-rules">
           <span class="label" data-i18n="sg_rules">What counts</span>
@@ -1415,9 +1415,9 @@ $('#skip').addEventListener('click', e => {
   const view = document.querySelector('[data-view]:not([hidden])');
   const target = view && view.dataset.view === 'map'
     ? ($('#panel-detail:not([hidden]) .d-name') || $('#list'))
-    : view && view.querySelector('h1');
+    : view && view.querySelector('h1, h2.title');
   if (!target) return;
-  if (target.tagName === 'H1') target.setAttribute('tabindex', '-1');
+  if (/^H[12]$/.test(target.tagName)) target.setAttribute('tabindex', '-1');
   target.focus();
 });
 
