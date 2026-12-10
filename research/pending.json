@@ -121,16 +121,6 @@
  },
  {
   "task": "research",
-  "key": "stadt leipzig personalamt abteilung personalgewinnung|Leipzig",
-  "c_name": "Stadt Leipzig Personalamt Abteilung Personalgewinnung",
-  "city": "Leipzig",
-  "address_from_job_ad": "Thomasiusstraße 1, 04109",
-  "open_jobs": 1,
-  "job_titles": "Wissenschaftliche/-r Sachbearbeiter/-in Daten und Geoinformation (m/w/d)",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/18952-2385554-S"
- },
- {
-  "task": "research",
   "key": "strabag|Darmstadt",
   "c_name": "STRABAG AG",
   "city": "Darmstadt",
@@ -138,6 +128,26 @@
   "open_jobs": 1,
   "job_titles": "Fachkoordinator:in (m/w/d) Vermessung und GIS",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-3237-S"
+ },
+ {
+  "task": "research",
+  "key": "apriva|Dresden",
+  "c_name": "Apriva GmbH",
+  "city": "Dresden",
+  "address_from_job_ad": null,
+  "open_jobs": 1,
+  "job_titles": "Vermessungstechniker / CAD-GIS-Fachkraft (m/w/d) Leitungsdokumentation - Dresden",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/19468-164051-S"
+ },
+ {
+  "task": "research",
+  "key": "stadt leipzig personalamt abteilung personalgewinnung|Leipzig",
+  "c_name": "Stadt Leipzig Personalamt Abteilung Personalgewinnung",
+  "city": "Leipzig",
+  "address_from_job_ad": "Thomasiusstraße 1, 04109",
+  "open_jobs": 0,
+  "job_titles": "Wissenschaftliche/-r Sachbearbeiter/-in Daten und Geoinformation (m/w/d)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/18952-2385554-S"
  },
  {
   "task": "research",
