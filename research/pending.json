@@ -11,16 +11,6 @@
  },
  {
   "task": "research",
-  "key": "julius kühn institut bundesforschungsinstitut für kulturpflanzen|Berlin",
-  "c_name": "Julius Kühn-Institut Bundesforschungsinstitut für Kulturpflanzen",
-  "city": "Berlin",
-  "address_from_job_ad": "Stahnsdorfer Damm 81, 14532",
-  "open_jobs": 1,
-  "job_titles": "GIS-Entwicklungsingenieur (w/m/d)",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20253-81om3fcpm2-S"
- },
- {
-  "task": "research",
   "key": "bav dienstsitz aurich|Berlin",
   "c_name": "BAV Dienstsitz Aurich",
   "city": "Berlin",
@@ -91,16 +81,6 @@
  },
  {
   "task": "research",
-  "key": "strabag|Frankfurt am Main",
-  "c_name": "STRABAG AG",
-  "city": "Frankfurt am Main",
-  "address_from_job_ad": "Amelia-Mary-Earhart-Strasse 11b, 60549",
-  "open_jobs": 1,
-  "job_titles": "Information Manager GIS (m/w/d)",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-4863-S"
- },
- {
-  "task": "research",
   "key": "deutsche bahn|Düsseldorf",
   "c_name": "Deutsche Bahn AG",
   "city": "Düsseldorf",
@@ -121,16 +101,6 @@
  },
  {
   "task": "research",
-  "key": "strabag|Darmstadt",
-  "c_name": "STRABAG AG",
-  "city": "Darmstadt",
-  "address_from_job_ad": "Robert-Bosch-Strasse 20-22, 64293",
-  "open_jobs": 1,
-  "job_titles": "Fachkoordinator:in (m/w/d) Vermessung und GIS",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-3237-S"
- },
- {
-  "task": "research",
   "key": "apriva|Dresden",
   "c_name": "Apriva GmbH",
   "city": "Dresden",
@@ -141,6 +111,26 @@
  },
  {
   "task": "research",
+  "key": "julius kühn institut bundesforschungsinstitut für kulturpflanzen|Berlin",
+  "c_name": "Julius Kühn-Institut Bundesforschungsinstitut für Kulturpflanzen",
+  "city": "Berlin",
+  "address_from_job_ad": "Stahnsdorfer Damm 81, 14532",
+  "open_jobs": 0,
+  "job_titles": "GIS-Entwicklungsingenieur (w/m/d)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20253-81om3fcpm2-S"
+ },
+ {
+  "task": "research",
+  "key": "strabag|Frankfurt am Main",
+  "c_name": "STRABAG AG",
+  "city": "Frankfurt am Main",
+  "address_from_job_ad": "Amelia-Mary-Earhart-Strasse 11b, 60549",
+  "open_jobs": 0,
+  "job_titles": "Information Manager GIS (m/w/d)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-4863-S"
+ },
+ {
+  "task": "research",
   "key": "stadt leipzig personalamt abteilung personalgewinnung|Leipzig",
   "c_name": "Stadt Leipzig Personalamt Abteilung Personalgewinnung",
   "city": "Leipzig",
@@ -148,6 +138,16 @@
   "open_jobs": 0,
   "job_titles": "Wissenschaftliche/-r Sachbearbeiter/-in Daten und Geoinformation (m/w/d)",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/18952-2385554-S"
+ },
+ {
+  "task": "research",
+  "key": "strabag|Darmstadt",
+  "c_name": "STRABAG AG",
+  "city": "Darmstadt",
+  "address_from_job_ad": "Robert-Bosch-Strasse 20-22, 64293",
+  "open_jobs": 0,
+  "job_titles": "Fachkoordinator:in (m/w/d) Vermessung und GIS",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-3237-S"
  },
  {
   "task": "research",
