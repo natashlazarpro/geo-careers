@@ -21,16 +21,6 @@
  },
  {
   "task": "research",
-  "key": "dis|Berlin",
-  "c_name": "DIS AG Germany",
-  "city": "Berlin",
-  "address_from_job_ad": null,
-  "open_jobs": 1,
-  "job_titles": "Mitarbeiter (m/w/d) Geodatenmanagement & Kartenvisualisierung",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12288-5017519317-S"
- },
- {
-  "task": "research",
   "key": "siemens energy global|Berlin",
   "c_name": "Siemens Energy Global GmbH & Co. KG",
   "city": "Berlin",
@@ -38,16 +28,6 @@
   "open_jobs": 1,
   "job_titles": "Sekundärtechniker (w/m/d) Gas Insulated Switchgears (GIS) & Air Insulated Switchgears (AIS)",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/15170-500277706-S"
- },
- {
-  "task": "research",
-  "key": "ka resources|Hamburg",
-  "c_name": "KA Resources",
-  "city": "Hamburg",
-  "address_from_job_ad": null,
-  "open_jobs": 1,
-  "job_titles": "Senior Platform Engineer (m/w/d) | Kubernetes | Linux | ArcGIS / Esri bei einem etablierten Technolo",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12288-5009624433-S"
  },
  {
   "task": "research",
@@ -68,16 +48,6 @@
   "open_jobs": 1,
   "job_titles": "Senior Consultant ArcGIS / ESRI (m/w/d),Frankfurt am Main,Dortmund,Düsseldorf,Köln",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12811-2381133-S"
- },
- {
-  "task": "research",
-  "key": "ka resources|Frankfurt am Main",
-  "c_name": "KA Resources",
-  "city": "Frankfurt am Main",
-  "address_from_job_ad": null,
-  "open_jobs": 1,
-  "job_titles": "DevSecOps / Platform Engineer (m/w/d), ArcGIS, Kubernetes, Linux bei einem etablierten Technologieko",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12288-5009626209-S"
  },
  {
   "task": "research",
@@ -118,6 +88,36 @@
   "open_jobs": 0,
   "job_titles": "GIS-Entwicklungsingenieur (w/m/d)",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20253-81om3fcpm2-S"
+ },
+ {
+  "task": "research",
+  "key": "dis|Berlin",
+  "c_name": "DIS AG Germany",
+  "city": "Berlin",
+  "address_from_job_ad": null,
+  "open_jobs": 0,
+  "job_titles": "Mitarbeiter (m/w/d) Geodatenmanagement & Kartenvisualisierung",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12288-5017519317-S"
+ },
+ {
+  "task": "research",
+  "key": "ka resources|Hamburg",
+  "c_name": "KA Resources",
+  "city": "Hamburg",
+  "address_from_job_ad": null,
+  "open_jobs": 0,
+  "job_titles": "Senior Platform Engineer (m/w/d) | Kubernetes | Linux | ArcGIS / Esri bei einem etablierten Technolo",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12288-5009624433-S"
+ },
+ {
+  "task": "research",
+  "key": "ka resources|Frankfurt am Main",
+  "c_name": "KA Resources",
+  "city": "Frankfurt am Main",
+  "address_from_job_ad": null,
+  "open_jobs": 0,
+  "job_titles": "DevSecOps / Platform Engineer (m/w/d), ArcGIS, Kubernetes, Linux bei einem etablierten Technologieko",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12288-5009626209-S"
  },
  {
   "task": "research",
