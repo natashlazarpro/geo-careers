@@ -11,6 +11,16 @@
  },
  {
   "task": "research",
+  "key": "landesamt für vermessung und geoinformation sh|Kiel",
+  "c_name": "Landesamt für Vermessung und Geoinformation SH",
+  "city": "Kiel",
+  "address_from_job_ad": "Mercatorstr. 1, 24106",
+  "open_jobs": 2,
+  "job_titles": "Anwendungs- und Entwicklungsingenieur/-in/Softwareentwickler/-in(m/w/d) für Geodaten | Entwicklungsingenieur/-in/ Softwareentwickler/-in (m/w/d) für Geodatenhaltung und GDI-Technik",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004154159-S | https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004154481-S"
+ },
+ {
+  "task": "research",
   "key": "bav dienstsitz aurich|Berlin",
   "c_name": "BAV Dienstsitz Aurich",
   "city": "Berlin",
@@ -48,16 +58,6 @@
   "open_jobs": 1,
   "job_titles": "Senior Consultant ArcGIS / ESRI (m/w/d),Frankfurt am Main,Dortmund,Düsseldorf,Köln",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12811-2381133-S"
- },
- {
-  "task": "research",
-  "key": "deutsche bahn|Düsseldorf",
-  "c_name": "Deutsche Bahn AG",
-  "city": "Düsseldorf",
-  "address_from_job_ad": null,
-  "open_jobs": 1,
-  "job_titles": "Sachbearbeiter:in Geoinformationssysteme (GIS)",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12456-1661162-1-S"
  },
  {
   "task": "research",
@@ -128,6 +128,16 @@
   "open_jobs": 0,
   "job_titles": "Information Manager GIS (m/w/d)",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/20506-4863-S"
+ },
+ {
+  "task": "research",
+  "key": "deutsche bahn|Düsseldorf",
+  "c_name": "Deutsche Bahn AG",
+  "city": "Düsseldorf",
+  "address_from_job_ad": null,
+  "open_jobs": 0,
+  "job_titles": "Sachbearbeiter:in Geoinformationssysteme (GIS)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12456-1661162-1-S"
  },
  {
   "task": "research",
