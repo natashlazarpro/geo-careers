@@ -1,6 +1,16 @@
 [
  {
   "task": "research",
+  "key": "landesamt für vermessung und geoinformation sh|Kiel",
+  "c_name": "Landesamt für Vermessung und Geoinformation SH",
+  "city": "Kiel",
+  "address_from_job_ad": "Mercatorstr. 1, 24106",
+  "open_jobs": 3,
+  "job_titles": "Geodateningenieur/-in (m/w/d) für das Liegenschaftskataster | Anwendungs- und Entwicklungsingenieur/-in/Softwareentwickler/-in(m/w/d) für Geodaten | Entwicklungsingenieur/-in/ Softwareentwickler/-in (m/w/d) für Geodatenhaltung und GDI-Technik",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004168072-S | https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004154159-S | https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004154481-S"
+ },
+ {
+  "task": "research",
   "key": "victoria consulting|Leipzig",
   "c_name": "Victoria Consulting GmbH",
   "city": "Leipzig",
@@ -8,16 +18,6 @@
   "open_jobs": 2,
   "job_titles": "Vermessungsingenieur Infrastrukturprojekte (m/w/d) | Teamleiter Vermessung & Geodatenmanagement Infrastrukturprojekte (m/w/d)",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/12697-k10989.12142-S | https://www.arbeitsagentur.de/jobsuche/jobdetail/12697-k10989.12224-S"
- },
- {
-  "task": "research",
-  "key": "landesamt für vermessung und geoinformation sh|Kiel",
-  "c_name": "Landesamt für Vermessung und Geoinformation SH",
-  "city": "Kiel",
-  "address_from_job_ad": "Mercatorstr. 1, 24106",
-  "open_jobs": 2,
-  "job_titles": "Anwendungs- und Entwicklungsingenieur/-in/Softwareentwickler/-in(m/w/d) für Geodaten | Entwicklungsingenieur/-in/ Softwareentwickler/-in (m/w/d) für Geodatenhaltung und GDI-Technik",
-  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004154159-S | https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004154481-S"
  },
  {
   "task": "research",
@@ -98,6 +98,26 @@
   "open_jobs": 1,
   "job_titles": "Vermessungstechniker / CAD-GIS-Fachkraft (m/w/d) Leitungsdokumentation - Dresden",
   "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/19468-164051-S"
+ },
+ {
+  "task": "research",
+  "key": "geo metrik ing dresden|Dresden",
+  "c_name": "GEO-METRIK-ING.-GmbH Dresden",
+  "city": "Dresden",
+  "address_from_job_ad": "Eberswalder Str. 3, 01097",
+  "open_jobs": 1,
+  "job_titles": "CAD-Bearbeiter Vermessung (m/w/d) in Dresden",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004164848-S"
+ },
+ {
+  "task": "research",
+  "key": "apriva|Hannover",
+  "c_name": "Apriva GmbH",
+  "city": "Hannover",
+  "address_from_job_ad": null,
+  "open_jobs": 1,
+  "job_titles": "Projektleiter Vermessung Leitungsnetze (m/w/d)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/19468-164086-S"
  },
  {
   "task": "research",
