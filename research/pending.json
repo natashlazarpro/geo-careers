@@ -141,6 +141,26 @@
  },
  {
   "task": "research",
+  "key": "die senatorin für bau mobilität und stadtentwicklung|Bremen",
+  "c_name": "Die Senatorin für Bau Mobilität und Stadtentwicklung",
+  "city": "Bremen",
+  "address_from_job_ad": "Contrescarpe 72, 28195",
+  "open_jobs": 1,
+  "job_titles": "Referent/in (w/m/d) für strategische Verkehrsplanung -Kennziffer 2026/40-10-",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10000-1209078412-S"
+ },
+ {
+  "task": "research",
+  "key": "kreis warendorf|Münster",
+  "c_name": "Kreis Warendorf",
+  "city": "Münster",
+  "address_from_job_ad": null,
+  "open_jobs": 1,
+  "job_titles": "Vermessungsingenieur/in (m│w│d) für das Amt für Geoinformation und Kataster",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10000-1209139758-S"
+ },
+ {
+  "task": "research",
   "key": "julius kühn institut bundesforschungsinstitut für kulturpflanzen|Berlin",
   "c_name": "Julius Kühn-Institut Bundesforschungsinstitut für Kulturpflanzen",
   "city": "Berlin",
