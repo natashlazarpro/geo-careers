@@ -151,6 +151,16 @@
  },
  {
   "task": "research",
+  "key": "stadtverwaltung herne fb12|Dortmund",
+  "c_name": "Stadtverwaltung Herne FB12",
+  "city": "Dortmund",
+  "address_from_job_ad": "Freiligrathstr. 12, 44623",
+  "open_jobs": 1,
+  "job_titles": "Geomatiker*in (w/m/d)",
+  "job_links": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10000-1209151706-S"
+ },
+ {
+  "task": "research",
   "key": "apriva|Dresden",
   "c_name": "Apriva GmbH",
   "city": "Dresden",
